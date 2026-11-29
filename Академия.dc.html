@@ -695,6 +695,7 @@ class Component extends DCLogic {
     // Админ не проходит аттестацию — у него панель контроля вместо личного результата
     const isAdmin = !!(s.user && s.user.role === 'admin');
     const isSous = !!(s.user && s.user.role === 'sous');
+    const isHrMgr = !!(s.user && !isAdmin && !isSous && s.user.position === 'HR-менеджер');
     const chatTile = s.user ? [{ kicker: t('kChats'), color: '#2C6BA8', title: t('tChats'), desc: t('dChats'), go: () => { window.location.href = 'Чаты.html'; } }] : [];
     const hrTile = s.user ? [
       { kicker: t('kHr'), color: '#2E7D4F', title: t('tHr'), desc: t('dHr'), go: () => { window.location.href = 'Папки.html'; } }
@@ -881,7 +882,8 @@ class Component extends DCLogic {
           materials: { icon: 'materials', kicker: t('kMaterials'), title: t('tMaterials'), desc: t('dMaterials', { n: materials.length }), go: () => this.go('materials') },
           game: { icon: 'game', kicker: t('kGame'), title: t('tGame'), desc: t('wGame'), go: () => { window.location.href = 'Игра - Собери заказ.html'; } },
           progress: { icon: 'progress', kicker: t('kProgress'), title: t('tProgress'), desc: t('wProgress'), go: () => this.go('progress') },
-          admin: { icon: 'admin', kicker: t('kControl'), title: t('tAdmin'), desc: t('dAdmin'), go: () => { window.location.href = 'Админка.dc.html'; } }
+          admin: { icon: 'admin', kicker: t('kControl'), title: t('tAdmin'), desc: t('dAdmin'), go: () => { window.location.href = 'Админка.dc.html'; } },
+          staff: { icon: 'admin', kicker: t('kControl'), title: t('tStaffAdm'), desc: t('dStaffAdm'), go: () => { window.location.href = 'Админка.dc.html'; } }
         };
         const ref = ['catalog', 'drinks', 'sop', 'chats'].concat(materials.length ? ['materials'] : []);
         const sections = isAdmin ? [
@@ -892,7 +894,7 @@ class Component extends DCLogic {
           [t('secPlay'), t('secPlaySub'), ['game']],
           [t('secRef'), t('secRefSub'), ref.concat(['hr'])],
           [t('secProg'), t('secProgSub'), ['progress']]
-        ].concat(isSous ? [[t('secMgmt'), t('secMgmtSub'), ['admin']]] : []);
+        ].concat(isSous ? [[t('secMgmt'), t('secMgmtSub'), ['admin']]] : isHrMgr ? [[t('secMgmt'), t('secMgmtSub'), ['staff']]] : []);
         const out = []; let k = 0;
         sections.forEach(sec => {
           out.push({ isHead: true, isTile: false, head: sec[0], sub: sec[1] });

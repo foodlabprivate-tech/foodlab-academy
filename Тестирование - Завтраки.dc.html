@@ -22,6 +22,9 @@
   a:hover { color: #E05B4F; }
   * { box-sizing: border-box; }
   input, button, select { font-family: inherit; }
+  @media (max-width: 560px) {
+    [data-tophead] [data-headmeta] { flex: 1 1 100% !important; max-width: none !important; text-align: left !important; order: 3; }
+  }
   @media print {
     body { background: #FFFFFF; }
     [data-noprint] { display: none !important; }
@@ -31,7 +34,7 @@
 </helmet>
 <div style="min-height: 100vh; background: #E7EDF7; font-family: 'Plus Jakarta Sans', Helvetica, sans-serif; color: #0F1F3D; padding: 30px 20px 70px; display: flex; flex-direction: column; align-items: center; gap: 14px;">
 
-  <div data-noprint="1" style="width: 100%; max-width: 600px; display: flex; align-items: center; gap: 13px;">
+  <div data-noprint="1" data-tophead="1" style="width: 100%; max-width: 600px; display: flex; align-items: center; gap: 13px; flex-wrap: wrap;">
     <div style="flex: none; width: 46px; height: 46px; border-radius: 14px; background: #0F1F3D; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px -10px rgba(15,31,61,0.7);">
       <div style="width: 24px; height: 24px; border-radius: 99px; background: #FFFFFF; display: flex; align-items: center; justify-content: center;">
         <div style="width: 11px; height: 11px; border-radius: 99px; background: #E0703F;"></div>
@@ -42,7 +45,7 @@
       <div style="font-size: 19px; font-weight: 800; letter-spacing: -0.02em;">Кухня и бар: состав и стандарты</div>
     </div>
     <a href="%D0%90%D0%BA%D0%B0%D0%B4%D0%B5%D0%BC%D0%B8%D1%8F.dc.html" style="flex: none; min-height: 36px; padding: 10px 13px; border: 1px solid rgba(15,31,61,0.14); border-radius: 10px; background: #FFFFFF; color: #5A6B87; font-size: 12.5px; font-weight: 600;">← Кабинет</a>
-    <div style="flex: none; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #7C8BA6; text-align: right; line-height: 1.5; max-width: 150px;">{{ headMeta }}</div>
+    <div data-headmeta="1" style="flex: none; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #7C8BA6; text-align: right; line-height: 1.5; max-width: 150px;">{{ headMeta }}</div>
   </div>
 
   <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
@@ -215,19 +218,21 @@
       <sc-if value="{{ isOrder }}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 8px;">
           <sc-for list="{{ orderItems }}" as="it" hint-placeholder-count="5">
-            <div draggable="{{ it.draggable }}" onDragStart="{{ it.dragStart }}" onDragOver="{{ it.dragOver }}" onDrop="{{ it.drop }}" onDragEnd="{{ it.dragEnd }}" style="display: flex; align-items: stretch; gap: 10px; border: 1.5px solid {{ it.border }}; border-radius: 13px; background: {{ it.bg }}; padding: 10px 11px; opacity: {{ it.opacity }};">
+            <div draggable="{{ it.draggable }}" onDragStart="{{ it.dragStart }}" onDragOver="{{ it.dragOver }}" onDrop="{{ it.drop }}" onDragEnd="{{ it.dragEnd }}" style="display: flex; align-items: center; gap: 10px; border: 1.5px solid {{ it.border }}; border-radius: 13px; background: {{ it.bg }}; padding: 9px 10px; opacity: {{ it.opacity }}; transition: background 200ms ease, border-color 200ms ease;">
               <div style="flex: none; width: 30px; height: 30px; border-radius: 9px; background: {{ it.numBg }}; color: {{ it.numColor }}; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center;">{{ it.n }}</div>
               <sc-if value="{{ it.hasImg }}" hint-placeholder-val="{{ false }}">
                 <img ref="{{ it.setImg }}" alt="" draggable="false" style="flex: none; width: 76px; height: 60px; object-fit: cover; border-radius: 10px; display: block; background: #EDF1F7;" />
               </sc-if>
               <div style="flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.35; align-self: center; color: {{ it.textColor }};">{{ it.label }}</div>
-              <div style="flex: none; display: flex; flex-direction: column; gap: 3px;">
-                <button onClick="{{ it.up }}" style="width: 30px; height: 20px; border: 1px solid rgba(15,31,61,0.14); border-radius: 7px; background: #FFFFFF; color: #5A6B87; font-size: 11px; cursor: pointer; padding: 0;">↑</button>
-                <button onClick="{{ it.down }}" style="width: 30px; height: 20px; border: 1px solid rgba(15,31,61,0.14); border-radius: 7px; background: #FFFFFF; color: #5A6B87; font-size: 11px; cursor: pointer; padding: 0;">↓</button>
+              <sc-if value="{{ it.canMove }}" hint-placeholder-val="{{ true }}">
+              <div style="flex: none; display: flex; gap: 5px; align-items: center;">
+                <button onClick="{{ it.up }}" aria-label="Выше" style="width: 40px; height: 40px; border: 1.5px solid {{ it.upBorder }}; border-radius: 10px; background: {{ it.upBg }}; color: {{ it.upInk }}; font-size: 18px; font-weight: 700; cursor: pointer; padding: 0; touch-action: manipulation;">↑</button>
+                <button onClick="{{ it.down }}" aria-label="Ниже" style="width: 40px; height: 40px; border: 1.5px solid {{ it.downBorder }}; border-radius: 10px; background: {{ it.downBg }}; color: {{ it.downInk }}; font-size: 18px; font-weight: 700; cursor: pointer; padding: 0; touch-action: manipulation;">↓</button>
               </div>
+              </sc-if>
             </div>
           </sc-for>
-          <div style="font-size: 11.5px; color: #93A0B5; line-height: 1.45;">{{ orderHint }}</div>
+          <div style="font-size: 12.5px; color: #5A6B87; line-height: 1.45;">{{ orderHint }}</div>
         </div>
       </sc-if>
 
@@ -267,6 +272,17 @@
         </div>
       </div>
       <div style="font-size: 13px; color: #33445E; line-height: 1.5; text-wrap: pretty;">{{ resNote }}</div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: {{ saveInk }};">{{ saveText }}</div>
+    </div>
+
+    <div data-noprint="1" style="background: #FFFFFF; border: 1px solid rgba(15,31,61,0.1); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-size: 15px; font-weight: 700;">Что дальше</div>
+      <sc-for list="{{ nextSteps }}" as="st" hint-placeholder-count="3">
+        <div style="display: flex; gap: 10px; align-items: flex-start;">
+          <div style="flex: none; width: 24px; height: 24px; border-radius: 99px; background: #E9F0FE; color: #1B4FB8; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;">{{ st.n }}</div>
+          <div style="flex: 1; font-size: 13.5px; color: #33445E; line-height: 1.45; padding-top: 2px;">{{ st.text }}</div>
+        </div>
+      </sc-for>
     </div>
 
     <sc-if value="{{ hasMistakes }}" hint-placeholder-val="{{ true }}">
@@ -334,6 +350,7 @@
         <button onClick="{{ retryWrong }}" style="min-height: 48px; padding: 0 18px; border: 1.5px solid rgba(44,107,230,0.4); border-radius: 12px; background: #FFFFFF; color: #1B4FB8; font-size: 14px; font-weight: 700; cursor: pointer;">{{ retryLabel }}</button>
       </sc-if>
       <button onClick="{{ restart }}" style="min-height: 48px; padding: 0 18px; border: 1px solid rgba(15,31,61,0.14); border-radius: 12px; background: #FFFFFF; color: #5A6B87; font-size: 13.5px; font-weight: 600; cursor: pointer;">{{ restartLabel }}</button>
+      <a href="%D0%90%D0%BA%D0%B0%D0%B4%D0%B5%D0%BC%D0%B8%D1%8F.dc.html" style="min-height: 48px; padding: 0 18px; border: 1px solid rgba(15,31,61,0.14); border-radius: 12px; background: #FFFFFF; color: #5A6B87; font-size: 13.5px; font-weight: 600; display: flex; align-items: center;">← В кабинет</a>
     </div>
   </div>
   </sc-if>
@@ -498,8 +515,10 @@ class Component extends DCLogic {
     return src.slice();
   }
 
-  begin(list, v) {
+  begin(list, v, practice) {
     this.saved = false;
+    this.practice = !!practice;
+    this.setState({ saveState: practice ? 'practice' : '' });
     const first = Q[list[0]];
     this.setState({
       screen: 'quiz', live: list, i: 0, pick: [], revealed: false, answers: {},
@@ -532,6 +551,7 @@ class Component extends DCLogic {
     const s = this.state;
     if (s.i + 1 >= s.live.length) {
       this.setState({ screen: 'result', answers: answers || s.answers });
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
       this.pushResult(answers || s.answers);
       this.persist({ attempt: s.attempt });
     } else this.goto(s.i + 1);
@@ -539,7 +559,10 @@ class Component extends DCLogic {
 
   // Результат уходит в базу: попадает в админку и в «Мой прогресс»
   async pushResult(answers) {
-    if (!this.db || this.saved) return;
+    // Тренировка «только ошибки» в зачёт не идёт и в админку не уходит
+    if (this.practice) return;
+    if (!this.db) { this.setState({ saveState: 'fail' }); return; }
+    if (this.saved) return;
     this.saved = true;
     const s = this.state;
     const asked = s.live.length;
@@ -565,7 +588,8 @@ class Component extends DCLogic {
         variant: s.curVariant, total: asked, correct: okList.length,
         percent: pct, passed: pct >= this.threshold, topics, wrong
       });
-    } catch (e) {}
+      this.setState({ saveState: 'ok' });
+    } catch (e) { this.setState({ saveState: 'fail' }); }
   }
 
   move(from, to) {
@@ -711,7 +735,7 @@ class Component extends DCLogic {
         isPick: q.k === 'one' || q.k === 'many' || q.k === 'photo',
         isPlate: q.k === 'plate',
         isOrder: isOrderKind,
-        orderHint: q.k === 'photoOrder' ? 'Перетаскивай кадры или двигай стрелками ↑↓' : 'Перетаскивай карточки или двигай стрелками ↑↓',
+        orderHint: s.revealed ? '' : 'Нажимай ↑ и ↓, чтобы поставить шаги по порядку: первый шаг — сверху. Потом нажми «Ответить».',
         plateHint: s.pick.length ? 'На тарелке: ' + s.pick.length : 'Нажимай на продукты — они лягут на тарелку',
         liveScore: 'верно: ' + correctCount + ' / ' + answeredIdx.length,
         tiles: q.k !== 'plate' ? [] : q.o.map((label, n) => {
@@ -766,6 +790,11 @@ class Component extends DCLogic {
             numBg: s.revealed ? (ok ? '#1F7A4D' : '#E05B4F') : '#E9F0FE',
             numColor: s.revealed ? '#FFFFFF' : '#1B4FB8',
             textColor: '#0F1F3D',
+            canMove: !s.revealed,
+            upInk: pos === 0 ? '#C9D1DE' : '#1B4FB8', upBg: pos === 0 ? '#F6F8FB' : '#EDF3FE',
+            upBorder: pos === 0 ? 'rgba(15,31,61,0.08)' : 'rgba(44,107,230,0.35)',
+            downInk: pos === s.order.length - 1 ? '#C9D1DE' : '#1B4FB8', downBg: pos === s.order.length - 1 ? '#F6F8FB' : '#EDF3FE',
+            downBorder: pos === s.order.length - 1 ? 'rgba(15,31,61,0.08)' : 'rgba(44,107,230,0.35)',
             up: () => !s.revealed && this.move(pos, pos - 1),
             down: () => !s.revealed && this.move(pos, pos + 1),
             dragStart: () => this.setState({ dragFrom: pos }),
@@ -811,14 +840,25 @@ class Component extends DCLogic {
       Object.assign(base, {
         pctText: pct + '%',
         ringBg: 'conic-gradient(' + (passed ? '#1F7A4D' : '#E05B4F') + ' ' + pct + '%, rgba(15,31,61,0.12) ' + pct + '% 100%)',
-        verdict: passed ? 'Сдал' : 'Не сдал',
+        verdict: this.practice ? 'Тренировка' : passed ? 'Сдал' : 'Не сдал',
         resInk: passed ? '#1F7A4D' : '#C0392B',
         resBg: passed ? '#E8F6EE' : '#FDECEA',
         resBorder: passed ? 'rgba(31,122,77,0.28)' : 'rgba(224,91,79,0.28)',
         scoreText: ok + ' из ' + asked + ' верно · вариант ' + s.curVariant + ' · порог ' + this.threshold + '%',
-        resNote: passed
-          ? 'Результат зачтён. Ошибки ниже стоит всё равно пересмотреть по картам.'
-          : 'Нужно пересмотреть карты из разбора ниже и пройти тест снова.',
+        resNote: this.practice
+          ? 'Это была тренировка по ошибкам — в зачёт она не идёт. Чтобы сдать аттестацию, пройди полный тест.'
+          : passed
+          ? (wrong.length ? 'Поздравляем, тест сдан! 🎉 Ошибок: ' + wrong.length + ' — разбор ниже.' : 'Поздравляем, тест сдан без единой ошибки! 🎉')
+          : 'Пока не сдал: нужно ' + this.threshold + '%, у тебя ' + pct + '%. Ничего страшного — разбор ошибок ниже.',
+        saveText: { ok: '✓ Результат отправлен шефу — он уже видит его в админке.', fail: '⚠ Результат не отправился: нет связи с базой. Покажи этот экран шефу или пройди тест ещё раз при хорошем интернете.', practice: 'Тренировка не отправляется шефу.' }[s.saveState] || 'Отправляю результат шефу…',
+        saveInk: s.saveState === 'fail' ? '#C0392B' : s.saveState === 'ok' ? '#1F7A4D' : '#5A6B87',
+        nextSteps: (this.practice
+          ? ['Открой карты из разбора и перечитай их.', 'Когда будешь готов — нажми «Новый вариант» и пройди полный тест.']
+          : passed
+          ? (wrong.length ? ['Посмотри разбор ошибок ниже и открой карты, где ошибся.'] : [])
+              .concat(['Распечатай сертификат или покажи его шефу — он поставит подпись.', 'Дальше тренируйся в игре «Собери заказ» и повторяй тех.карты, чтобы не забыть.', 'Тест нужно будет пересдать через ' + ((this.settings && this.settings.retakeDays) || 90) + ' дней.'])
+          : ['Открой карты из разбора ниже и перечитай, где ошибся.', 'Нажми «Пройти только ошибки» — это тренировка, в зачёт не идёт.', 'Когда будешь готов — нажми «Новый вариант» и пройди тест полностью.', 'Если что-то непонятно — спроси шефа или су-шефа.']
+        ).map((text, i) => ({ n: i + 1, text })),
         hasMistakes: wrong.length > 0,
         mistakesSub: wrong.length + ' из ' + asked + ' — с ссылкой на карту',
         mistakes: wrong.map((idx, n) => {
@@ -840,11 +880,12 @@ class Component extends DCLogic {
         certDate: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }),
         printCert: () => window.print(),
         retryLabel: 'Пройти только ошибки (' + wrong.length + ')',
-        retryWrong: () => { this.setState({ attempt: s.attempt + 1 }); this.begin(wrong, s.curVariant); },
+        retryWrong: () => { this.setState({ attempt: s.attempt + 1 }); this.begin(wrong, s.curVariant, true); try { window.scrollTo(0, 0); } catch (e) {} },
         restart: () => {
           const v = s.variant || (1 + Math.floor(Math.random() * VARIANTS));
           this.setState({ attempt: s.attempt + 1 });
           this.begin(buildVariant(v), v);
+          try { window.scrollTo(0, 0); } catch (e) {}
         },
         restartLabel: s.variant ? 'Пройти вариант ' + s.variant + ' заново' : 'Новый вариант'
       });
