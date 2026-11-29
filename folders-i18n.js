@@ -59,6 +59,47 @@
     }
   }
 
+  // На русском рабочие тексты на индонезийском (вопросы кандидату, шаблоны сообщений)
+  // прячем под кнопку — они нужны HR и руководителям, но не мешают читать папку.
+  var ID_WORDS = /\b(yang|dan|untuk|dengan|tidak|kamu|anda|apa|apakah|bagaimana|akan|sudah|saat|jika|ini|itu|dari|ke|di|silakan|mulai|kami|kita|atau|juga|harus)\b/gi;
+  function isIndonesian(t) {
+    if (/[А-Яа-яЁё]/.test(t)) return false;
+    var words = t.split(/\s+/).filter(Boolean);
+    if (words.length < 5) return false;
+    var m = t.match(ID_WORDS);
+    return !!m && m.length >= 2;
+  }
+  function hideIndonesian() {
+    var all = document.querySelectorAll('p, li, td, th, pre, dd, blockquote, div, span');
+    var picked = [];
+    [].forEach.call(all, function (el) {
+      if (el.closest('#fl-gate, .fl-nav, .rail, .topbar, button')) return;
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!isIndonesian(t)) return;
+      // берём самый внешний элемент, целиком состоящий из индонезийского текста
+      var par = el.parentElement;
+      if (par && isIndonesian((par.textContent || '').replace(/\s+/g, ' ').trim()) && par.tagName !== 'BODY' && par.tagName !== 'MAIN') return;
+      picked.push(el);
+    });
+    picked.forEach(function (el) {
+      if (el.__flIdWrapped) return;
+      el.__flIdWrapped = true;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fl-id-toggle';
+      btn.textContent = 'Показать текст на индонезийском';
+      btn.setAttribute('style', 'display:inline-flex;align-items:center;gap:6px;margin:2px 0;padding:6px 11px;border:1px solid #D6E4F2;border-radius:99px;background:#F5F9FD;color:#235D96;font:600 12.5px/1.2 inherit;cursor:pointer');
+      var shown = false, prevDisplay = el.style.display;
+      el.style.display = 'none';
+      btn.addEventListener('click', function () {
+        shown = !shown;
+        el.style.display = shown ? prevDisplay : 'none';
+        btn.textContent = shown ? 'Скрыть текст на индонезийском' : 'Показать текст на индонезийском';
+      });
+      el.parentNode.insertBefore(btn, el);
+    });
+  }
+
   function apply() {
     var u = session();
     var meta = document.querySelector('meta[name="fl-access"]');
@@ -82,7 +123,7 @@
         location.reload();
       });
     });
-    if (lang === 'ru') return;
+    if (lang === 'ru') { hideIndonesian(); return; }
     var D = window.FL_FOLD_DICT || {};
     var missing = 0;
     [].forEach.call(document.querySelectorAll('[data-t]'), function (el) {

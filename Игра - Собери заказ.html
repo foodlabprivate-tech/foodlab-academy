@@ -107,6 +107,9 @@ button{font-family:inherit}
   var ZONES = [['main', 'В блюдо / бокс', 'основное'], ['side', 'Отдельно', 'соусник, контейнер'], ['drink', 'К заказу', 'напитки, сахар']];
   var ZONE_RU = { main: 'в блюдо', side: 'отдельно', drink: 'к заказу' };
   var app = document.getElementById('app');
+  // На русском чек и просьба гостя — по-русски; на других языках — как в настоящем чеке Grab/Gojek
+  var IS_RU = true;
+  try { IS_RU = (localStorage.getItem('foodlab-lang') || 'ru') === 'ru'; } catch (e) {}
   var BKEY = 'foodlab-game-best';
   var best = {};
   try { best = JSON.parse(localStorage.getItem(BKEY) || '{}'); } catch (e) {}
@@ -120,7 +123,8 @@ button{font-family:inherit}
   function home() {
     clearInterval(timer);
     app.innerHTML = '<div class="hero"><div class="hw">Новый заказ!</div><h1>Собери заказ по чеку</h1>' +
-      '<p>Приходит заказ из Grab или Gojek. Прочитай чек и заметку гостя, собери всё на поднос и отдай. Смотри внимательно: «dipisah» — отдельно, «tanpa» — без, «extra» и «tambah» — добавить.</p>' +
+      '<p>Приходит заказ из Grab или Gojek. Прочитай чек и комментарий гостя, собери всё на поднос и отдай.' +
+      (IS_RU ? '' : ' Смотри внимательно: «dipisah» — отдельно, «tanpa» — без, «extra» и «tambah» — добавить.') + '</p>' +
       '<div class="score">⭐ ' + total() + ' из ' + ORDERS.length * 3 + '</div></div>' +
       '<div class="orders">' + ORDERS.map(function (o, i) {
         return '<button class="oc" data-o="' + i + '" style="animation-delay:' + i * 40 + 'ms"><span class="st">' + (best[i] != null ? stars(best[i]) : '') + '</span>' +
@@ -148,8 +152,11 @@ button{font-family:inherit}
     var grab = o.app === 'GrabFood';
     var html = '<div class="play"><div class="ticket"><div class="app" style="background:' + (grab ? 'var(--grab)' : 'var(--gojek)') + '"><span>' + o.app + '</span><span>' + o.id + '</span></div>' +
       '<div class="body"><div style="display:flex;justify-content:space-between;align-items:center"><b>' + esc(o.brandName) + '</b><span class="timer" id="tm">⏱ 0:00</span></div>' +
-      '<div class="cat">Produk yang dipesan</div>' + o.lines.map(function (l) { return '<div class="row" data-fl-keep>' + esc(l) + '</div>'; }).join('') +
-      '<div class="cat" data-fl-keep>Catatan Pesanan</div><div class="catn"><span data-fl-keep>' + esc(o.note) + '</span><small>' + esc(o.noteRu) + '</small></div></div></div>';
+      (IS_RU ? '<div class="cat">Заказанные блюда</div>' : '<div class="cat" data-fl-keep>Produk yang dipesan</div>') +
+      o.lines.map(function (l) { return '<div class="row" data-fl-keep>' + esc(l) + '</div>'; }).join('') +
+      (IS_RU
+        ? '<div class="cat">Комментарий гостя</div><div class="catn">' + esc(o.noteRu) + '</div></div></div>'
+        : '<div class="cat" data-fl-keep>Catatan Pesanan</div><div class="catn"><span data-fl-keep>' + esc(o.note) + '</span><small>' + esc(o.noteRu) + '</small></div></div></div>');
     html += '<div class="panel"><div class="trays">' + ZONES.map(function (z) {
       var items = st.tray[z[0]], keys = Object.keys(items);
       return '<div class="tray' + (st.zone === z[0] ? ' on' : '') + '" data-z="' + z[0] + '"><h4>' + z[1] + '<span>' + (st.zone === z[0] ? 'сюда кладём' : z[2]) + '</span></h4><div class="chipz">' +
