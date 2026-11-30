@@ -135,6 +135,7 @@
   function put(node, src, value) {
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(src);
     node.nodeValue = m[1] + value + m[3];
+    node.__flVal = node.nodeValue;
   }
 
   var applying = false;
@@ -182,6 +183,11 @@
       var nodes = textNodes(document.body);
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
+        // Страница сама поменяла текст узла (React, новый вопрос) — старый исходник больше не действует
+        if (n.__flSrc && n.nodeValue !== n.__flVal) {
+          n.__flSrc = null; n.__flVal = null;
+          if (!CYR.test(n.nodeValue)) continue;
+        }
         var src = n.__flSrc || n.nodeValue;
         if (to === 'ru') {
           if (n.__flSrc) { n.nodeValue = n.__flSrc; n.__flSrc = null; }
