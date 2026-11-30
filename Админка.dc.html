@@ -94,7 +94,26 @@
               </div>
               <div style="flex: none; padding: 5px 11px; border-radius: 99px; background: {{ r.badgeBg }}; color: {{ r.ink }}; font-size: 12px; font-weight: 700;">{{ r.verdict }}</div>
               <div style="flex: 1; min-width: 150px; font-size: 12px; color: #5A6B87; line-height: 1.4;">{{ r.weak }}</div>
+              <button onClick="{{ r.toggle }}" style="flex: none; min-height: 34px; padding: 0 12px; border: 1.5px solid {{ r.openBorder }}; border-radius: 9px; background: {{ r.openBg }}; color: #1B4FB8; font-size: 12.5px; font-weight: 700; cursor: pointer;">{{ r.openLabel }}</button>
               <sc-if value="{{ r.canRemove }}" hint-placeholder-val="{{ true }}"><button onClick="{{ r.remove }}" title="Удалить попытку" style="flex: none; width: 32px; height: 32px; border: 1px solid rgba(15,31,61,0.12); border-radius: 9px; background: #FFFFFF; color: #93A0B5; font-size: 14px; cursor: pointer; padding: 0;" style-hover="color: #E05B4F; border-color: rgba(224,91,79,0.4);">×</button></sc-if>
+              <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+                <div style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px; padding: 4px 0 4px;">
+                  <sc-if value="{{ r.noDetails }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size: 13px; color: #5A6B87;">{{ r.noDetailsText }}</div>
+                  </sc-if>
+                  <sc-for list="{{ r.mistakes }}" as="m" hint-placeholder-count="3">
+                    <div style="border: 1px solid rgba(15,31,61,0.1); border-left: 4px solid #E05B4F; border-radius: 10px; background: #FFFFFF; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px;">
+                      <div style="display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap;">
+                        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #93A0B5;">{{ m.n }}</span>
+                        <span style="font-size: 11px; font-weight: 700; color: #1B4FB8; background: #E9F0FE; border-radius: 99px; padding: 1px 8px;">{{ m.topic }}</span>
+                      </div>
+                      <div style="font-size: 13.5px; font-weight: 700; line-height: 1.4;">{{ m.q }}</div>
+                      <div style="font-size: 13px; line-height: 1.4; color: #C0392B;">✗ Ответил: {{ m.your }}</div>
+                      <div style="font-size: 13px; line-height: 1.4; color: #1F7A4D;">✓ Правильно: {{ m.right }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
             </div>
           </sc-for>
         </sc-if>
@@ -507,7 +526,7 @@ class Component extends DCLogic {
     users: [], results: [], settings: null, patch: { edited: {}, added: [], removed: [] },
     bank: [], drafts: {},
     fId: '', fName: '', fLogin: '', fPass: '', fPosition: '', fLocation: '', fRole: 'employee',
-    qQuery: '', qTopic: 'all', cat: 'Все', pQuery: '', pLoc: 'all', pStat: 'all',
+    qQuery: '', qTopic: 'all', cat: 'Все', openRes: '', pQuery: '', pLoc: 'all', pStat: 'all',
     cfgUrl: '', cfgKey: '', dbMessage: '', cards: [], saveNote: ''
   };
 
@@ -961,6 +980,18 @@ class Component extends DCLogic {
             weak: weak.length ? 'Ошибки: ' + weak.slice(0, 3).join(', ') : 'Без ошибок',
             bg: n % 2 ? '#FBFCFE' : '#FFFFFF',
             canRemove: !hrOnly,
+            open: s.openRes === r.id,
+            openLabel: (s.openRes === r.id ? 'Скрыть ▴' : 'Ошибки' + (Array.isArray(r.wrong) ? ' (' + r.wrong.length + ')' : '') + ' ▾'),
+            openBg: s.openRes === r.id ? '#E9F0FE' : '#FFFFFF',
+            openBorder: s.openRes === r.id ? '#2C6BE6' : 'rgba(44,107,230,0.3)',
+            toggle: () => this.setState({ openRes: s.openRes === r.id ? '' : r.id }),
+            noDetails: !Array.isArray(r.wrong) || !r.wrong.length,
+            noDetailsText: Array.isArray(r.wrong) ? 'Ошибок нет — все ответы верные.' : 'Подробности этой попытки не сохранились.',
+            mistakes: (Array.isArray(r.wrong) ? r.wrong : []).map((m, i) => ({
+              n: (i + 1) + ' / ' + r.wrong.length,
+              topic: TT[m.topic] || m.topic || '—',
+              q: m.q || '—', your: m.your || 'нет ответа', right: m.right || '—'
+            })),
             remove: async () => {
               if (hrOnly) return;
               if (!window.confirm('Точно удалить попытку «' + (r.name || '—') + '» (' + r.percent + '%)? Восстановить нельзя.')) return;
