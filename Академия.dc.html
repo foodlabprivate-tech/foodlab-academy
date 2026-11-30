@@ -883,18 +883,19 @@ class Component extends DCLogic {
           game: { icon: 'game', kicker: t('kGame'), title: t('tGame'), desc: t('wGame'), go: () => { window.location.href = 'Игра - Собери заказ.html'; } },
           progress: { icon: 'progress', kicker: t('kProgress'), title: t('tProgress'), desc: t('wProgress'), go: () => this.go('progress') },
           admin: { icon: 'admin', kicker: t('kControl'), title: t('tAdmin'), desc: t('dAdmin'), go: () => { window.location.href = 'Админка.dc.html'; } },
-          staff: { icon: 'admin', kicker: t('kControl'), title: t('tStaffAdm'), desc: t('dStaffAdm'), go: () => { window.location.href = 'Админка.dc.html'; } }
+          staff: { icon: 'admin', kicker: t('kControl'), title: t('tStaffAdm'), desc: t('dStaffAdm'), go: () => { window.location.href = 'Админка.dc.html'; } },
+          auto: { icon: 'admin', kicker: t('kControl'), title: t('tAuto'), desc: t('dAuto'), go: () => { window.location.href = 'Автоматизации.html'; } }
         };
         const ref = ['catalog', 'drinks', 'sop', 'chats'].concat(materials.length ? ['materials'] : []);
         const sections = isAdmin ? [
-          [t('secMgmt'), t('secMgmtSub'), ['admin', 'hr', 'chats']],
+          [t('secMgmt'), t('secMgmtSub'), ['admin', 'hr', 'chats', 'auto']],
           [t('secRef'), t('secRefSub'), ['catalog', 'drinks', 'sop'].concat(materials.length ? ['materials'] : [])],
           [t('secPlay'), t('secPlaySub'), ['game']]
         ] : [
           [t('secPlay'), t('secPlaySub'), ['game']],
           [t('secRef'), t('secRefSub'), ref.concat(['hr'])],
           [t('secProg'), t('secProgSub'), ['progress']]
-        ].concat(isSous ? [[t('secMgmt'), t('secMgmtSub'), ['admin']]] : isHrMgr ? [[t('secMgmt'), t('secMgmtSub'), ['staff']]] : []);
+        ].concat(isSous ? [[t('secMgmt'), t('secMgmtSub'), ['admin']]] : isHrMgr ? [[t('secMgmt'), t('secMgmtSub'), ['staff']]] : (s.user && s.user.position === 'Менеджер по автоматизации') ? [[t('secMgmt'), t('secMgmtSub'), ['auto']]] : []);
         const out = []; let k = 0;
         sections.forEach(sec => {
           out.push({ isHead: true, isTile: false, head: sec[0], sub: sec[1] });
