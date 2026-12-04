@@ -250,24 +250,24 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 5;
+const PREP_V = 6;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
 
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
-const RU = ['промыть салат','нарезать помидоры','смешать салат и помидоры','добавить соус «dressing for caesar» 55 гр','посыпать тёртым пармезаном 20 гр','обжарить чеснок','обжарить креветки','обжарить хлеб','готово'];
+const RU = ['промыть салат','нарезать черри половинками 50 гр','смешать салат и черри','добавить соус «dressing for caesar» 55 гр','посыпать тёртым пармезаном 20 гр','обжарить чеснок','обжарить креветки','обжарить хлеб','готово'];
 
-const BASE_STEPS = ['wash lettuce','chop tomatoes','mix lettuce and tomatoes','add “dressing for caesar” 55 gr','add grated parmesan 20 gr','fry garlic','fry prawn','fry bread','ready'];
+const BASE_STEPS = ['wash lettuce','cut cherry tomatoes in half 50 gr','mix lettuce and cherry tomatoes','add “dressing for caesar” 55 gr','add grated parmesan 20 gr','fry garlic','fry prawn','fry bread','ready'];
 
 function defaults() {
   return {
     steps: BASE_STEPS.map((text, i) => ({ slotId: 'capr-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: null })),
     hero: { photo: null, src: null },
     serve: { photo: null, src: null },
-    portion: [['Iceberg lettuce','30 g'],['Romano','30 g'],['Sauce “Dressing for caesar”','55 g'],['Parmesan','20 g'],['Prawn','100 g'],['Bread crumbs (Baguette)','20 g']].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Iceberg lettuce','40 g','30 g (15%)'],['Romano','40 g','30 g (15%)'],['“Dressing for caesar”','55 g','55 g'],['Parmesan','20 g','20 g'],['Prawn','160 g','100 g'],['Bread crumbs (Baguette)','20 g','20 g'],['— «Dressing for caesar» · 550 гр / 10 порций','',''],['Egg yolks','88 (3 pcs)','88 (3 pcs)'],['Sunflower oil','400 ml','400 ml'],['Anchovy','30 g','30 g'],['Worcester sauce','20 g','20 g'],['Garlic','20 g','18 g (10%)'],['Mustard','5 g','5 g'],['Lemon juice','10 ml','10 ml'],['Salt','5 g','5 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    portion: [['Iceberg lettuce','30 g'],['Romano','30 g'],['Tomato cherry','50 g'],['Sauce “Dressing for caesar”','55 g'],['Parmesan','20 g'],['Prawn','100 g'],['Bread crumbs (Baguette)','20 g']].map(r => ({ name: r[0], qty: r[1] })),
+    prep: [['Iceberg lettuce','40 g','30 g (15%)'],['Romano','40 g','30 g (15%)'],['Tomato cherry','55 g','50 g (10%)'],['“Dressing for caesar”','55 g','55 g'],['Parmesan','20 g','20 g'],['Prawn','160 g','100 g'],['Bread crumbs (Baguette)','20 g','20 g'],['— «Dressing for caesar» · 550 гр / 10 порций','',''],['Egg yolks','88 (3 pcs)','88 (3 pcs)'],['Sunflower oil','400 ml','400 ml'],['Anchovy','30 g','30 g'],['Worcester sauce','20 g','20 g'],['Garlic','20 g','18 g (10%)'],['Mustard','5 g','5 g'],['Lemon juice','10 ml','10 ml'],['Salt','5 g','5 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Состав по тех.карте академии (food cost порции 42.000). Шаги ваши, переведённые на английский; русский оригинал под каждым шагом.',
     video: '',
     portionDraft: false

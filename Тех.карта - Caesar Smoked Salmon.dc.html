@@ -250,24 +250,24 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 6;
+const PREP_V = 7;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
 
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
-const RU = ['нарезать айсберг и романо','выложить салат в миску','добавить соус «Dressing for caesar» 55 гр','перемешать салат с соусом','свернуть копчёный лосось и выложить на салат','посыпать пармезаном','добавить сухарики (багет)','готово'];
+const RU = ['нарезать айсберг и романо','выложить салат и черри (половинками) 50 гр в миску','добавить соус «Dressing for caesar» 55 гр','перемешать салат с соусом','свернуть копчёный лосось и выложить на салат','посыпать пармезаном','добавить сухарики (багет)','готово'];
 
-const BASE_STEPS = ['slice iceberg lettuce and romano','put lettuce to the bowl','add “dressing for caesar” 55 gr','mix lettuce with dressing','roll smoked salmon and put on top of salad','add grated parmesan','add bread crumbs (baguette)','ready'];
+const BASE_STEPS = ['slice iceberg lettuce and romano','put lettuce and cherry tomatoes (halves) 50 gr to the bowl','add “dressing for caesar” 55 gr','mix lettuce with dressing','roll smoked salmon and put on top of salad','add grated parmesan','add bread crumbs (baguette)','ready'];
 
 function defaults() {
   return {
     steps: BASE_STEPS.map((text, i) => ({ slotId: 'casa-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: null })),
     hero: { photo: null, src: null },
     serve: { photo: null, src: null },
-    portion: [['Iceberg lettuce',''],['Romano',''],['Sauce “Dressing for caesar”','55 g'],['Parmesan',''],['Smoked salmon',''],['Bread crumbs (Baguette)','']].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['— “Dressing for caesar” · 550 g / 10 portions','',''],['Egg yolks','88 (3 pcs)','88 (3 pcs)'],['Sunflower oil','400 ml','400 ml'],['Anchovy','30 g','30 g'],['Worcester sauce','20 g','20 g'],['Garlic','20 g','18 g (10%)'],['Mustard','5 g','5 g'],['Lemon juice','10 ml','10 ml'],['Salt','5 g','5 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    portion: [['Iceberg lettuce',''],['Romano',''],['Tomato cherry','50 g'],['Sauce “Dressing for caesar”','55 g'],['Parmesan',''],['Smoked salmon',''],['Bread crumbs (Baguette)','']].map(r => ({ name: r[0], qty: r[1] })),
+    prep: [['Tomato cherry','55 g','50 g (10%)'],['— “Dressing for caesar” · 550 g / 10 portions','',''],['Egg yolks','88 (3 pcs)','88 (3 pcs)'],['Sunflower oil','400 ml','400 ml'],['Anchovy','30 g','30 g'],['Worcester sauce','20 g','20 g'],['Garlic','20 g','18 g (10%)'],['Mustard','5 g','5 g'],['Lemon juice','10 ml','10 ml'],['Salt','5 g','5 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Жду скрин состава самого салата — в пакете его не было. Ниже только соус. Шаги собраны мной по логике цезаря, правьте текст прямо в полях.',
     video: '',
     portionDraft: true

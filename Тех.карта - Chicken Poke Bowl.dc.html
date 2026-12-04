@@ -250,24 +250,24 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 5;
+const PREP_V = 6;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
 
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
-const RU = ['нужен отварной рис','подготовить сковороду','начать обжаривать курицу','нарезать черри','нарезать мини-огурцы','добавить в боул сладкую кукурузу','эдамаме','нарезать зелёный салат','добавить соль и перец для курицы','накрыть курицу крышкой','курица готова, нарезать слайсами','выложить все ингредиенты и сверху смесь кунжута'];
+const RU = ['нужен отварной рис','подготовить сковороду-гриль','начать жарить курицу на гриле','нарезать черри','нарезать мини-огурцы','добавить в боул сладкую кукурузу','эдамаме','нарезать зелёный салат','добавить соль и перец для курицы','накрыть курицу крышкой','курица готова, нарезать слайсами','выложить все ингредиенты и сверху смесь кунжута'];
 
-const BASE_STEPS = ['need boiled rice','prepare frying pan','start fry chicken','chop cherry tomatoes','slice baby cucumber','add to bowl sweet corn','edamame','chop lettuce green','add salt and pepper for chicken','close chicken with cover','chicken ready and need to chop slice','serving all ingredients and use mixed sesame on the top'];
+const BASE_STEPS = ['need boiled rice','prepare grill pan','start grill chicken','chop cherry tomatoes','slice baby cucumber','add to bowl sweet corn','edamame','chop lettuce green','add salt and pepper for chicken','close chicken with cover','chicken ready and need to chop slice','serving all ingredients and use mixed sesame on the top'];
 
 function defaults() {
   return {
     steps: BASE_STEPS.map((text, i) => ({ slotId: 'cpkb-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: null })),
     hero: { photo: null, src: null },
     serve: { photo: null, src: null },
-    portion: [['Chicken breast (boiled)','150 g'],['Lettuce','20 g'],['Tomato cherry','35 g'],['Baby cucumber','45 g'],['Avocado','60 g'],['Rice boiled','150 g'],['Edamame','50 g'],['Sweet corn','50 g'],['Sauce teriyaki','50 g'],['Sesame seeds','2 g']].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Chicken breast (boiled)','170 g','150 g (10%)'],['Lettuce','25 g','20 g'],['Tomato cherry','40 g','35 g (10%)'],['Baby cucumber','50 g','45 g (10%)'],['Avocado','120 g','60 g (50%)'],['Rice boiled','85 g','150 g'],['Edamame','50 g','50 g'],['Sweet corn','50 g','50 g'],['Sauce teriyaki','50 g','50 g'],['Sesame seeds','2 g','2 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    portion: [['Chicken breast (grill)','150 g'],['Lettuce','20 g'],['Tomato cherry','35 g'],['Baby cucumber','45 g'],['Avocado','60 g'],['Rice boiled','150 g'],['Edamame','50 g'],['Sweet corn','50 g'],['Sauce teriyaki','50 g'],['Sesame seeds','2 g']].map(r => ({ name: r[0], qty: r[1] })),
+    prep: [['Chicken breast (grill)','170 g','150 g (10%)'],['Lettuce','25 g','20 g'],['Tomato cherry','40 g','35 g (10%)'],['Baby cucumber','50 g','45 g (10%)'],['Avocado','120 g','60 g (50%)'],['Rice boiled','85 g','150 g'],['Edamame','50 g','50 g'],['Sweet corn','50 g','50 g'],['Sauce teriyaki','50 g','50 g'],['Sesame seeds','2 g','2 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Все 12 шагов — подписи со страницы академии дословно, русский перевод под каждым.',
     video: 'https://youtu.be/h7CF6wwB7V0',
     portionDraft: false

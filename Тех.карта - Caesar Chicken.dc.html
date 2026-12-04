@@ -250,24 +250,24 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 6;
+const PREP_V = 7;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
 
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
-const RU = ['обжарить куриную грудку 110 гр до готовности','нарезать айсберг и романо по 40 гр','выложить салат в миску','добавить соус «Dressing for caesar» 55 гр','перемешать салат с соусом','нарезать готовую куриную грудку','выложить курицу на салат','посыпать пармезаном 30 гр','добавить сухарики (багет) 20 гр','готово'];
+const RU = ['обжарить куриную грудку 110 гр до готовности','нарезать айсберг и романо по 40 гр','выложить салат и черри (половинками) 50 гр в миску','добавить соус «Dressing for caesar» 55 гр','перемешать салат с соусом','нарезать готовую куриную грудку','выложить курицу на салат','посыпать пармезаном 30 гр','добавить сухарики (багет) 20 гр','готово'];
 
-const BASE_STEPS = ['grill chicken breast 110 gr until ready','slice iceberg lettuce and romano 40 gr each','put lettuce to the bowl','add “dressing for caesar” 55 gr','mix lettuce with dressing','slice grilled chicken','put chicken on top of salad','add grated parmesan 30 gr','add bread crumbs (baguette) 20 gr','ready'];
+const BASE_STEPS = ['grill chicken breast 110 gr until ready','slice iceberg lettuce and romano 40 gr each','put lettuce and cherry tomatoes (halves) 50 gr to the bowl','add “dressing for caesar” 55 gr','mix lettuce with dressing','slice grilled chicken','put chicken on top of salad','add grated parmesan 30 gr','add bread crumbs (baguette) 20 gr','ready'];
 
 function defaults() {
   return {
     steps: BASE_STEPS.map((text, i) => ({ slotId: 'cach-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: null })),
     hero: { photo: null, src: null },
     serve: { photo: null, src: null },
-    portion: [['Iceberg lettuce','40 g'],['Romano','40 g'],['Sauce “Dressing for caesar”','55 g'],['Parmesan','30 g'],['Chicken breast','100 g'],['Bread crumbs (Baguette)','20 g']].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Iceberg lettuce','50 g','40 g (15%)'],['Romano','50 g','40 g (15%)'],['“Dressing for caesar”','55 g','55 g'],['Parmesan','30 g','30 g'],['Chicken breast','110 g','100 g'],['Bread crumbs (Baguette)','20 g','20 g'],['— «Dressing for caesar» · 550 гр / 10 порций','',''],['Egg yolks','88 (4 pcs)','88 (4 pcs)'],['Sunflower oil','400 ml','400 ml'],['Anchovy','30 g','30 g'],['Worcester sauce','20 g','20 g'],['Garlic','20 g','20 g (10%)'],['Mustard','14 g','15 g'],['Lemon juice','10 ml','10 ml'],['Salt','5 g','5 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    portion: [['Iceberg lettuce','40 g'],['Romano','40 g'],['Tomato cherry','50 g'],['Sauce “Dressing for caesar”','55 g'],['Parmesan','30 g'],['Chicken breast','100 g'],['Bread crumbs (Baguette)','20 g']].map(r => ({ name: r[0], qty: r[1] })),
+    prep: [['Iceberg lettuce','50 g','40 g (15%)'],['Romano','50 g','40 g (15%)'],['Tomato cherry','55 g','50 g (10%)'],['“Dressing for caesar”','55 g','55 g'],['Parmesan','30 g','30 g'],['Chicken breast','110 g','100 g'],['Bread crumbs (Baguette)','20 g','20 g'],['— «Dressing for caesar» · 550 гр / 10 порций','',''],['Egg yolks','88 (4 pcs)','88 (4 pcs)'],['Sunflower oil','400 ml','400 ml'],['Anchovy','30 g','30 g'],['Worcester sauce','20 g','20 g'],['Garlic','20 g','20 g (10%)'],['Mustard','14 g','15 g'],['Lemon juice','10 ml','10 ml'],['Salt','5 g','5 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Состав по тех.карте академии. Шаги собраны мной по составу и кадрам — на странице академии подписей к шагам нет, правьте текст прямо в полях.',
     video: 'https://youtu.be/ccDw2q4dOEw',
     portionDraft: false
