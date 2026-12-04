@@ -147,7 +147,7 @@
 
     <sc-if value="{{ isPeople }}" hint-placeholder-val="{{ false }}">
     <div style="display: flex; flex-direction: column; gap: 12px;">
-      <div style="background: #FFFFFF; border: 1px solid rgba(15,31,61,0.1); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+      <div data-pform="1" style="background: #FFFFFF; border: 1.5px solid {{ formBorder }}; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 12px;">
         <div style="font-size: 14.5px; font-weight: 700;">{{ formTitle }}</div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;">
           <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -178,6 +178,15 @@
               </sc-for>
             </select>
           </div>
+          <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: #93A0B5;">Статус</label>
+            <select value="{{ fActive }}" onChange="{{ setFActive }}" style="min-height: 44px; padding: 0 11px; border: 1.5px solid rgba(15,31,61,0.14); border-radius: 11px; background: #FBFCFE; font-size: 14px; outline: none;">
+              <option value="1">Работает</option>
+              <option value="0">Уволен</option>
+            </select>
+          </div>
+          </sc-if>
           <sc-if value="{{ canSetRole }}" hint-placeholder-val="{{ true }}">
           <div style="display: flex; flex-direction: column; gap: 6px;">
             <label style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: #93A0B5;">Роль</label>
@@ -617,7 +626,9 @@ class Component extends DCLogic {
     }
     const row = {
       name: s.fName.trim(), login: s.fLogin.trim(), role: hr ? 'employee' : s.fRole,
-      position: s.fPosition, location: s.fLocation, active: true
+      position: s.fPosition, location: s.fLocation,
+      // При правке сохраняем выбранный статус, иначе правка уволенного вернула бы его в «работает»
+      active: s.fId ? s.fActive !== '0' : true
     };
     if (s.fId) row.id = s.fId;
     let note = 'Сохранено';
@@ -630,7 +641,7 @@ class Component extends DCLogic {
     }
     try {
       await this.db.saveUser(row);
-      this.setState({ fId: '', fName: '', fLogin: '', fPass: '', fPosition: '', fLocation: '', saveNote: note });
+      this.setState({ fId: '', fName: '', fLogin: '', fPass: '', fPosition: '', fLocation: '', fActive: '1', saveNote: note });
       const users = await this.db.listUsers();
       this.setState({ users });
     } catch (e) { this.setState({ saveNote: 'Ошибка: ' + e.message }); }
@@ -1063,7 +1074,10 @@ class Component extends DCLogic {
           .map(c => chip(s.pStat === c[0], c[1], () => this.setState({ pStat: c[0] }))),
         shownText: 'показано ' + shown.length + ' из ' + s.users.length,
         canSetRole: !hrOnly,
-        formTitle: s.fId ? 'Изменить сотрудника' : 'Новый сотрудник',
+        formTitle: s.fId ? 'Изменить сотрудника: ' + s.fName : 'Новый сотрудник',
+        formBorder: s.fId ? '#2C6BE6' : 'rgba(15,31,61,0.1)',
+        fActive: s.fActive || '1',
+        setFActive: e => this.setState({ fActive: e.target.value }),
         editing: !!s.fId,
         fName: s.fName, fLogin: s.fLogin, fPass: s.fPass, fPosition: s.fPosition, fLocation: s.fLocation, fRole: s.fRole,
         locations: [{ value: '', label: '— не указана —' }]
@@ -1080,7 +1094,7 @@ class Component extends DCLogic {
         saveLabel: s.fId ? 'Сохранить' : 'Добавить сотрудника',
         formHint: s.saveNote || (hrOnly ? 'Новые сотрудники получают роль «Сотрудник». Роли и учётные записи руководителей меняет администратор. ' : '') + 'Оставьте пароль пустым — система выдаст код приглашения, и сотрудник задаст пароль сам. Пароли хранятся хэшем.',
         saveUser: () => this.submitUser(),
-        cancelEdit: () => this.setState({ fId: '', fName: '', fLogin: '', fPass: '', fPosition: '', fLocation: '', saveNote: '' }),
+        cancelEdit: () => this.setState({ fId: '', fName: '', fLogin: '', fPass: '', fPosition: '', fLocation: '', fActive: '1', saveNote: '' }),
         peopleTitle: 'Список: ' + s.users.length + ' · работают: ' + s.users.filter(u => u.active !== false).length + ' · уволены: ' + s.users.filter(u => u.active === false).length,
         users: shown.slice().sort((a, b) => (a.active === false) - (b.active === false)).map(u => {
           const fired = u.active === false;
@@ -1141,10 +1155,16 @@ class Component extends DCLogic {
             lastResult: last
               ? 'Последняя: ' + last.percent + '% · ' + new Date(last.created_at).toLocaleDateString('ru-RU')
               : '',
-            edit: () => this.setState({
-              fId: u.id, fName: u.name, fLogin: u.login, fPass: '',
-              fPosition: u.position || '', fLocation: u.location || '', fRole: u.role, saveNote: ''
-            }),
+            edit: () => {
+              if (locked) return;
+              this.setState({
+                fId: u.id, fName: u.name, fLogin: u.login, fPass: '',
+                fPosition: u.position || '', fLocation: u.location || '', fRole: u.role,
+                fActive: u.active === false ? '0' : '1', saveNote: ''
+              });
+              // Форма наверху страницы — на телефоне без прокрутки кажется, что кнопка не работает
+              setTimeout(() => { const f = document.querySelector('[data-pform]'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+            },
             remove: async () => { if (locked) return; await this.db.deleteUser(u.id); this.setState({ confirmDel: '', users: await this.db.listUsers() }); }
           };
         })
