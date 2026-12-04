@@ -9,7 +9,7 @@ window.FL_GAME_SHELF = [
     ['avocado-mash', '🥑', 'Пюре из авокадо'], ['parsley', '🌿', 'Петрушка']
   ]},
   { tab: 'Мясо и рыба', items: [
-    ['chicken-thigh', '🍗', 'Куриные бёдра гриль'], ['chicken-breast', '🍗', 'Куриная грудка'], ['chicken-boiled', '🍖', 'Курица отварная'],
+    ['chicken-thigh', '🍗', 'Куриные бёдра гриль'], ['chicken-breast', '🍗', 'Куриная грудка гриль'], ['chicken-boiled', '🍖', 'Курица отварная'],
     ['strips', '🍤', 'Стрипсы (8 шт)'], ['salmon-steamed', '🐟', 'Лосось на пару'], ['salmon-smoked', '🍣', 'Копчёный лосось']
   ]},
   { tab: 'Овощи и гарнир', items: [
@@ -61,14 +61,14 @@ window.FL_GAME_ORDERS = [
     tip: 'Carbonara: спагетти, бекон, лук, сливки, желток, жареный лук и пармезан. «Dipisah» — значит отдельно: пармезан кладём в отдельный соусник, а не на пасту.' },
   { brand: 'healthy-fit', brandName: 'Healthy Fit', app: 'GrabFood', id: 'GF-1103',
     lines: ['1× Chicken Poke Bowl'], note: 'Saus dipisah ya', noteRu: 'Соус отдельно',
-    need: { main: { rice: 1, 'chicken-boiled': 1, lettuce: 1, cherry: 1, 'baby-cucumber': 1, avocado: 1, edamame: 1, corn: 1, sesame: 1 }, side: { teriyaki: 1 } },
+    need: { main: { rice: 1, 'chicken-breast': 1, lettuce: 1, cherry: 1, 'baby-cucumber': 1, avocado: 1, edamame: 1, corn: 1, sesame: 1 }, side: { teriyaki: 1 } },
     no: [],
-    tip: 'Chicken Poke Bowl: рис, отварная курица, листовой салат, черри, мини-огурцы, авокадо, эдамаме, кукуруза, кунжут и соус терияки. Соус по просьбе — в отдельный соусник.' },
+    tip: 'Chicken Poke Bowl: рис, куриная грудка гриль, листовой салат, черри, мини-огурцы, авокадо, эдамаме, кукуруза, кунжут и соус терияки. Соус по просьбе — в отдельный соусник.' },
   { brand: 'nutria', brandName: 'Nutria', app: 'GoFood', id: 'GO-2258',
     lines: ['1× Caesar Chicken'], note: 'Ayam dipisah, mau dipanaskan sendiri', noteRu: 'Курицу отдельно — гость сам разогреет',
-    need: { main: { iceberg: 1, romano: 1, caesar: 1, parmesan: 1, croutons: 1 }, side: { 'chicken-breast': 1 } },
+    need: { main: { iceberg: 1, romano: 1, cherry: 1, caesar: 1, parmesan: 1, croutons: 1 }, side: { 'chicken-breast': 1 } },
     no: [],
-    tip: 'Nutria — тот же бренд-близнец Healthy Fit, блюда одинаковые. Caesar Chicken: айсберг, романо, заправка «Цезарь», пармезан, сухари и куриная грудка. Курицу по просьбе — в отдельный контейнер.' },
+    tip: 'Nutria — тот же бренд-близнец Healthy Fit, блюда одинаковые. Caesar Chicken: айсберг, романо, помидоры черри, заправка «Цезарь», пармезан, сухари и куриная грудка гриль. Курицу по просьбе — в отдельный контейнер.' },
   { brand: 'fitbox', brandName: 'FitBox', app: 'GrabFood', id: 'GF-1131',
     lines: ['1× Power Chicken Lunch'], note: 'Tanpa kentang, brokoli double', noteRu: 'Без картофеля, двойная брокколи',
     need: { main: { lettuce: 1, rucola: 1, 'chicken-breast': 1, broccoli: 2, mushroom: 1, edamame: 1, 'honey-mustard': 1 } },
