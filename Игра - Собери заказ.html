@@ -135,7 +135,8 @@ button{font-family:inherit}
   var ZONES = [['main'], ['side'], ['drink']].map(function (z, i) { return [z[0], L.zones[i][0], L.zones[i][1]]; });
   var ZONE_RU = L.zoneTo;
   function tabName(t) { return LANG === 'id' ? (t.tabId || t.tab) : LANG === 'en' ? (t.tabEn || t.tab) : t.tab; }
-  function noteOf(o) { return LANG === 'id' ? o.note : LANG === 'en' ? (o.noteEn || o.note) : o.noteRu; }
+  // Заказы и просьбы гостей приходят в основном по-английски — так и показываем на ID и EN
+  function noteOf(o) { return IS_RU ? o.noteRu : (o.noteEn || o.note); }
   function tipOf(o) { return LANG === 'id' ? (o.tipId || o.tip) : LANG === 'en' ? (o.tipEn || o.tip) : o.tip; }
   var app = document.getElementById('app');
   var BKEY = 'foodlab-game-best';
