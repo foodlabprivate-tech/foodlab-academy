@@ -115,6 +115,15 @@
         <div style="padding: 10px 16px; background: #FFF4E8; border-bottom: 1px solid rgba(224,91,79,0.2); font-size: 12px; color: #7A3428; line-height: 1.45;">Собрано мной из текстов шагов на странице академии — официальной таблицы состава там нет. Впишите верные цифры и нажмите «Подтвердить».</div>
       </sc-if>
       <div style="display: flex; flex-direction: column;">
+        <sc-if value="{{ viewing }}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{ portion }}" as="i" hint-placeholder-count="5">
+          <div style="display: flex; align-items: flex-start; gap: 8px; padding: 9px 16px; border-bottom: 1px solid rgba(15,31,61,0.07); background: {{ i.bg }};">
+            <div style="flex: 1; min-width: 0; font-size: 13.5px; font-weight: 500; line-height: 1.35; color: #0F1F3D; overflow-wrap: anywhere;">{{ i.name }}</div>
+            <div style="flex: none; max-width: 45%; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.35; color: #1B4FB8; text-align: right; overflow-wrap: anywhere;">{{ i.qty }}</div>
+          </div>
+        </sc-for>
+        </sc-if>
+        <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
         <sc-for list="{{ portion }}" as="i" hint-placeholder-count="5">
           <div style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid rgba(15,31,61,0.07); background: {{ i.bg }};">
             <input value="{{ i.name }}" onChange="{{ i.setName }}" readOnly="{{ locked }}" style="flex: 1; min-width: 0; min-height: 30px; border: {{ inputBorder }}; border-radius: 8px; background: transparent; padding: 0 {{ inputPad }}; font-size: 13.5px; font-weight: 500; color: #0F1F3D; outline: none;" />
@@ -124,6 +133,7 @@
             </sc-if>
           </div>
         </sc-for>
+        </sc-if>
       </div>
       <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
         <div style="padding: 10px 16px; display: flex; gap: 9px;">
@@ -148,12 +158,27 @@
       <div style="display: flex; flex-direction: column;">
         <div style="display: flex; align-items: center; gap: 8px; padding: 9px 16px; background: #F7F9FD; border-bottom: 1px solid rgba(15,31,61,0.08); font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #7C8BA6;">
           <div style="flex: 1; min-width: 0;">Продукт</div>
-          <div style="flex: none; width: 104px; text-align: right;">Брутто</div>
-          <div style="flex: none; width: 104px; text-align: right;">Нетто</div>
+          <sc-if value="{{ showGross }}" hint-placeholder-val="{{ true }}"><div style="flex: none; width: {{ colW }}; text-align: right;">Брутто</div></sc-if>
+          <div style="flex: none; width: {{ colW }}; text-align: right;">Нетто</div>
           <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
             <div style="flex: none; width: 32px;"></div>
           </sc-if>
         </div>
+        <sc-if value="{{ viewing }}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{ prepView }}" as="r" hint-placeholder-count="6">
+          <sc-if value="{{ r.head }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 11px 16px 7px; background: #EEF3FC; border-bottom: 1px solid rgba(44,107,230,0.14); font-size: 12.5px; font-weight: 700; color: #1B4FB8; line-height: 1.35;">{{ r.name }}</div>
+          </sc-if>
+          <sc-if value="{{ r.row }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; align-items: flex-start; gap: 8px; padding: 9px 16px; border-bottom: 1px solid rgba(15,31,61,0.06); background: {{ r.bg }};">
+              <div style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; color: #0F1F3D; overflow-wrap: anywhere;">{{ r.name }}</div>
+              <sc-if value="{{ showGross }}" hint-placeholder-val="{{ true }}"><div style="flex: none; width: {{ colW }}; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.35; color: #5A6B87; text-align: right; overflow-wrap: anywhere;">{{ r.gross }}</div></sc-if>
+              <div style="flex: none; width: {{ colW }}; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.35; color: #1B4FB8; text-align: right; overflow-wrap: anywhere;">{{ r.net }}</div>
+            </div>
+          </sc-if>
+        </sc-for>
+        </sc-if>
+        <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
         <sc-for list="{{ prep }}" as="r" hint-placeholder-count="6">
           <div style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid rgba(15,31,61,0.06); background: {{ r.bg }};">
             <input value="{{ r.name }}" onChange="{{ r.setName }}" readOnly="{{ locked }}" style="flex: 1; min-width: 0; min-height: 30px; border: {{ inputBorder }}; border-radius: 8px; background: transparent; padding: 0 {{ inputPad }}; font-size: 13px; color: #0F1F3D; outline: none;" />
@@ -164,6 +189,7 @@
             </sc-if>
           </div>
         </sc-for>
+        </sc-if>
       </div>
       </sc-if>
       <div style="padding: 10px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -691,7 +717,8 @@ class Component extends DCLogic {
       doneColor: s.done ? '#2F6B3A' : '#FFFFFF',
       toggleDone: () => this.setState({ done: !s.done, editing: false, ruOn: s.done }),
 
-      hasPool: left.length > 0 && !s.done,
+      // Лента раскладки фото — инструмент админа, остальным не показываем
+      hasPool: CAN_EDIT && ed && left.length > 0 && !s.done,
       poolLabel: 'Осталось разложить · ' + left.length,
       pool: left.map(p => ({
         setImg: el => { if (el && el.src !== p.url) el.src = p.url; },
@@ -751,6 +778,24 @@ class Component extends DCLogic {
         remove: () => this.save({ prep: s.prep.filter((z, j) => j !== n) })
       })),
       addPrep: () => this.save({ prep: s.prep.concat({ name: '', gross: '', net: '' }) }),
+      // Просмотр: строка без брутто и нетто — заголовок заготовки (соус, салат и т.п.);
+      // названия переносятся, пустая колонка «Брутто» скрыта, у голых чисел — граммы
+      viewing: !ed,
+      showGross: ed || s.prep.some(r => String(r.gross || '').trim()),
+      colW: (ed || s.prep.some(r => String(r.gross || '').trim())) ? (ed ? '104px' : '76px') : '86px',
+      prepView: (() => {
+        const lang = (() => { try { return localStorage.getItem('foodlab-lang') || 'ru'; } catch (e) { return 'ru'; } })();
+        const unit = v => { v = String(v || '').trim(); return /^\d+([.,]\d+)?$/.test(v) ? v + (lang === 'ru' ? ' г' : ' g') : v; };
+        const isHead = r => String(r.name || '').trim() && !String(r.gross || '').trim() && !String(r.net || '').trim();
+        const out = [];
+        if (s.prep.some(isHead) && s.prep.length && !isHead(s.prep[0])) out.push({ head: true, row: false, name: 'На 1 порцию', bg: '' });
+        let k = 0;
+        s.prep.forEach(r => {
+          if (isHead(r)) { out.push({ head: true, row: false, name: 'Заготовка: ' + ruTx(r.name), bg: '' }); k = 0; return; }
+          out.push({ head: false, row: true, name: ruTx(r.name), gross: unit(ruTx(r.gross)), net: unit(ruTx(r.net)), bg: k++ % 2 ? '#FBFCFE' : '#FFFFFF' });
+        });
+        return out;
+      })(),
       hasPrep: s.prep.length > 0,
       noPrep: s.prep.length === 0,
       prepSub: s.prep.length ? s.prep.length + ' продуктов' : 'таблица ещё не заполнена',
