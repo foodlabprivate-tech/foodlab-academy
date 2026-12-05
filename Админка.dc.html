@@ -35,7 +35,7 @@
       </div>
     </div>
     <div style="flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 1px;">
-      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #7C8BA6;">Foodlab Academy · панель управления</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #7C8BA6;">{{ kickerText }}</div>
       <div style="font-size: 19px; font-weight: 800; letter-spacing: -0.02em;">{{ tabTitle }}</div>
     </div>
     <div style="flex: none; display: flex; align-items: center; gap: 9px;">
@@ -47,7 +47,7 @@
   <sc-if value="{{ denied }}" hint-placeholder-val="{{ false }}">
     <div style="width: 100%; max-width: 420px; background: #FFFFFF; border: 1px solid rgba(15,31,61,0.1); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px;">
       <div style="font-size: 16px; font-weight: 700;">Нужен вход</div>
-      <div style="font-size: 13.5px; color: #5A6B87; line-height: 1.5;">Панель доступна ролям «Админ», «Су-шеф» и должности «HR-менеджер». Войдите в системе обучения.</div>
+      <div style="font-size: 13.5px; color: #5A6B87; line-height: 1.5;">Панель доступна только администраторам. Раздел «Сотрудники и прогресс» — также HR-менеджеру. Войдите в системе обучения.</div>
       <a href="%D0%90%D0%BA%D0%B0%D0%B4%D0%B5%D0%BC%D0%B8%D1%8F.dc.html" style="min-height: 46px; border-radius: 12px; background: #2C6BE6; color: #FFFFFF; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;">Войти →</a>
     </div>
   </sc-if>
@@ -551,12 +551,12 @@ class Component extends DCLogic {
     const user = this.db.session();
     this.setState({ user, ready: true, cfgUrl: cfg.url || '', cfgKey: cfg.key || '' });
     if (window.FL_CARDS) this.setState({ cards: window.FL_CARDS });
-    if (user && (user.role === 'admin' || user.role === 'sous' || this.isHrOnly(user))) this.loadAll();
+    if (user && (user.role === 'admin' || this.isHrOnly(user))) this.loadAll();
   }
 
   // HR-менеджер: не админ, но ведёт сотрудников и видит прогресс обучения
   isHrOnly(u) {
-    return !!u && u.role !== 'admin' && u.role !== 'sous' && u.position === 'HR-менеджер';
+    return !!u && u.role !== 'admin' && u.position === 'HR-менеджер';
   }
 
   qImgSrc(key) {
@@ -623,7 +623,7 @@ class Component extends DCLogic {
     const s = this.state;
     if (!s.fName.trim() || !s.fLogin.trim()) { this.setState({ saveNote: 'Нужны имя и логин' }); return; }
     const hr = this.isHrOnly(s.user);
-    // HR может менять у су-шефа имя, локацию, должность и статус, но не роль и не пароль; админов не трогает
+    // HR ведёт всех сотрудников, кроме администраторов; роль не меняет (у су-шефа остаётся «Су-шеф»)
     const was = s.fId ? s.users.find(x => x.id === s.fId) : null;
     const hrSous = hr && was && was.role === 'sous';
     if (hr && was && was.role === 'admin') { this.setState({ saveNote: 'Эту учётную запись меняет только администратор' }); return; }
@@ -635,8 +635,7 @@ class Component extends DCLogic {
     };
     if (s.fId) row.id = s.fId;
     let note = 'Сохранено';
-    if (s.fPass && hrSous) { note = 'Сохранено. Пароль су-шефа меняет только администратор'; }
-    else if (s.fPass) { row.pass = await this.db.hash(s.fPass); row.invite = ''; }
+    if (s.fPass) { row.pass = await this.db.hash(s.fPass); row.invite = ''; }
     else if (!s.fId) {
       // Пароль не задан — выдаём код приглашения, сотрудник заведёт пароль сам
       row.pass = '';
@@ -903,7 +902,7 @@ class Component extends DCLogic {
     const db = this.db;
     const qs = this.qs;
     const hrOnly = this.isHrOnly(s.user);
-    const allowed = !!(s.user && (s.user.role === 'admin' || s.user.role === 'sous' || hrOnly));
+    const allowed = !!(s.user && (s.user.role === 'admin' || hrOnly));
     const TT = (qs && qs.TOPIC_TITLE) || {};
     const TC = (qs && qs.TOPIC_COLOR) || {};
     const TABS = [
@@ -925,6 +924,7 @@ class Component extends DCLogic {
     const base = {
       allowed, denied: s.ready && !allowed,
       tabTitle: allowed ? (TITLES[s.tab] || 'Панель') : 'Панель управления',
+      kickerText: hrOnly ? 'Foodlab Academy · сотрудники и прогресс' : 'Foodlab Academy · панель управления',
       dbStatus: db && db.isRemote() ? 'База: общая (Supabase)' : 'База: локальная, только этот браузер',
       dbColor: db && db.isRemote() ? '#1F7A4D' : '#C0392B',
       tabs: TABS.map(t => ({
@@ -1102,9 +1102,8 @@ class Component extends DCLogic {
         peopleTitle: 'Список: ' + s.users.length + ' · работают: ' + s.users.filter(u => u.active !== false).length + ' · уволены: ' + s.users.filter(u => u.active === false).length,
         users: shown.slice().sort((a, b) => (a.active === false) - (b.active === false)).map(u => {
           const fired = u.active === false;
-          const locked = hrOnly && (u.role === 'admin' || u.role === 'sous');
-          // Су-шефа HR может изменить (имя, локация, статус), но без кодов, пароля и удаления
-          const hrSousRow = hrOnly && u.role === 'sous';
+          const locked = hrOnly && u.role === 'admin';
+          const hrSousRow = false;
           const confirming = s.confirmDel === u.id;
           const last = lastByUser[u.id];
           let status = 'нет попыток', statusBg = '#EEF1F6', statusInk = '#5A6B87';

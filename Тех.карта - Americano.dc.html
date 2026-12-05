@@ -246,7 +246,7 @@ const KEY = 'foodlab-card-americano';
 const CAN_EDIT = (function () {
   try {
     const s = JSON.parse(localStorage.getItem('foodlab-session') || 'null');
-    return !!(s && (s.role === 'admin' || s.role === 'sous'));
+    return !!(s && (s.role === 'admin'));
   } catch (e) { return false; }
 })();
 

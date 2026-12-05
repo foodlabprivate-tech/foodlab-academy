@@ -695,7 +695,7 @@ class Component extends DCLogic {
     // Админ не проходит аттестацию — у него панель контроля вместо личного результата
     const isAdmin = !!(s.user && s.user.role === 'admin');
     const isSous = !!(s.user && s.user.role === 'sous');
-    const isHrMgr = !!(s.user && !isAdmin && !isSous && s.user.position === 'HR-менеджер');
+    const isHrMgr = !!(s.user && !isAdmin && s.user.position === 'HR-менеджер');
     const chatTile = s.user ? [{ kicker: t('kChats'), color: '#2C6BA8', title: t('tChats'), desc: t('dChats'), go: () => { window.location.href = 'Чаты.html'; } }] : [];
     const hrTile = s.user ? [
       { kicker: t('kHr'), color: '#2E7D4F', title: t('tHr'), desc: t('dHr'), go: () => { window.location.href = 'Папки.html'; } }
@@ -895,7 +895,7 @@ class Component extends DCLogic {
           [t('secPlay'), t('secPlaySub'), ['game']],
           [t('secRef'), t('secRefSub'), ref.concat(['hr'])],
           [t('secProg'), t('secProgSub'), ['progress']]
-        ].concat(isSous ? [[t('secMgmt'), t('secMgmtSub'), ['admin']]] : isHrMgr ? [[t('secMgmt'), t('secMgmtSub'), ['staff']]] : (s.user && s.user.position === 'Менеджер по автоматизации') ? [[t('secMgmt'), t('secMgmtSub'), ['auto']]] : []);
+        ].concat(isHrMgr ? [[t('secMgmt'), t('secMgmtSub'), ['staff']]] : (s.user && s.user.position === 'Менеджер по автоматизации') ? [[t('secMgmt'), t('secMgmtSub'), ['auto']]] : []);
         const out = []; let k = 0;
         sections.forEach(sec => {
           out.push({ isHead: true, isTile: false, head: sec[0], sub: sec[1] });

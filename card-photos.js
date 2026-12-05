@@ -9,7 +9,7 @@
 
   function sess() { try { return JSON.parse(LS.getItem('foodlab-session') || 'null'); } catch (e) { return null; } }
   var s = sess();
-  var EDITOR = !!(s && (s.role === 'admin' || s.role === 'sous'));
+  var EDITOR = !!(s && (s.role === 'admin'));
 
   // 1) Пакет сайта — синхронно, чтобы тех.карта сразу взяла верную раскладку
   var P = {}, S = {}, V = '';
