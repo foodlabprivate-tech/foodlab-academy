@@ -201,9 +201,11 @@
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 7px;">
+      <sc-if value="{{ showVideo }}" hint-placeholder-val="{{ true }}">
       <div style="border-radius: 14px; overflow: hidden; background: #0F1F3D; aspect-ratio: 16 / 9;">
         <iframe ref="{{ setVideo }}" title="Cooking video" allow="encrypted-media; picture-in-picture" allowfullscreen="true" style="width: 100%; height: 100%; border: 0; display: block;"></iframe>
       </div>
+      </sc-if>
       <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
         <input value="{{ videoUrl }}" onChange="{{ setVideoUrl }}" placeholder="https://youtu.be/…" style="width: 100%; min-height: 38px; border: 1px solid rgba(15,31,61,0.14); border-radius: 10px; padding: 0 12px; font-size: 12.5px; outline: none;" />
       </sc-if>
@@ -244,7 +246,12 @@
                 </div>
               </sc-if>
             </div>
+            <sc-if value="{{ viewing }}" hint-placeholder-val="{{ true }}">
+              <div style="font-size: 13.5px; line-height: 1.45; color: #0F1F3D; white-space: pre-wrap; overflow-wrap: anywhere;">{{ s.text }}</div>
+            </sc-if>
+            <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
             <textarea value="{{ s.text }}" onChange="{{ s.setText }}" readOnly="{{ locked }}" style="width: 100%; min-height: 46px; border: {{ inputBorder }}; border-radius: 9px; background: transparent; padding: {{ areaPad }}; font-size: 13px; line-height: 1.45; color: #0F1F3D; outline: none; resize: vertical;"></textarea>
+            </sc-if>
             <sc-if value="{{ s.showRu }}" hint-placeholder-val="{{ true }}">
               <div style="font-size: 12px; color: #7C8BA6; line-height: 1.4; border-left: 2px solid rgba(44,107,230,0.3); padding-left: 8px;">{{ s.ru }}</div>
             </sc-if>
@@ -283,15 +290,46 @@ const PREP_V = 2;
 
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
-const RU = [];
+const RU = [
+  'подготовить продукты по тех.карте: лосось, песто, сливки, отварные фузилли',
+  'взвесить лосось на весах — 50 гр',
+  'нарезать лосось кубиками ~2 см',
+  'разогреть сковороду и налить ароматное масло 20 мл',
+  'выложить лосось на сковороду и обжарить со всех сторон до светло-золотистого цвета',
+  'прогреть отварные фузилли 100 гр в кипящей воде 30 сек в сите',
+  'добавить фузилли к лососю и перемешать',
+  'добавить соус песто 30 гр и чесночную пасту 5 гр',
+  'хорошо перемешать, чтобы вся паста стала зелёной',
+  'влить сливки 100 мл',
+  'посолить 2 гр и поперчить 2 гр, перемешивать и держать на огне, пока соус не загустеет (~1 мин)',
+  'выложить пасту в бокс, собрать весь соус со сковороды',
+  'посыпать пармезаном 5 гр',
+  'украсить зеленью 5 гр'
+];
 
-const BASE_STEPS = [];
+const BASE_STEPS = [
+  'prepare products by the tech card: salmon, pesto, cream, boiled fusilli',
+  'weigh the salmon on the scale — 50 gr',
+  'cut the salmon into cubes ~2 cm',
+  'heat the frying pan and add aromatic oil 20 ml',
+  'put the salmon in the pan and fry on all sides until light golden',
+  'warm up boiled fusilli 100 gr in boiling water for 30 sec with a strainer',
+  'add the fusilli to the salmon and mix',
+  'add pesto sauce 30 gr and garlic paste 5 gr',
+  'mix well so all the pasta is green',
+  'pour in cream 100 ml',
+  'add salt 2 gr and pepper 2 gr, stir and cook until the sauce thickens (~1 min)',
+  'put the pasta in the box, scrape all the sauce from the pan',
+  'sprinkle with parmesan 5 gr',
+  'garnish with greens 5 gr'
+];
+const STEP_SRC = BASE_STEPS.map((t, i) => './photos/pasta-salmon-pesto/' + String(i + 1).padStart(2, '0') + '.jpg');
 
 function defaults() {
   return {
-    steps: BASE_STEPS.map((text, i) => ({ slotId: 'psp-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: null })),
+    steps: BASE_STEPS.map((text, i) => ({ slotId: 'psp-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: STEP_SRC[i] || null })),
     hero: { photo: null, src: null },
-    serve: { photo: null, src: null },
+    serve: { photo: null, src: './photos/pasta-salmon-pesto/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
     prep: [['Boiled Fusilli (S/F)','100 g','100 g'],['Salmon','70 g','50 g'],['Pesto sauce (S/F)','30 g','30 g'],['Cream','100 ml','100 ml'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['TOTAL WEIGHT','334 g','314 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
@@ -385,11 +423,12 @@ class Component extends DCLogic {
       const d = defaults();
       if (Array.isArray(saved.steps) && saved.steps.length) {
         saved.steps = d.steps.map((x, i) => Object.assign({}, x, {
-          photo: (saved.steps[i] || {}).photo || null, src: null
+          photo: (saved.steps[i] || {}).photo || null, src: (saved.steps[i] || {}).photo ? null : x.src
         }));
       } else {
         saved.steps = d.steps;
       }
+      if (!(saved.serve && saved.serve.photo)) saved.serve = d.serve;
       if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
       if (!saved.video && d.video) saved.video = d.video;
       this.setState(saved);
@@ -406,11 +445,12 @@ class Component extends DCLogic {
           const d = defaults();
           if (Array.isArray(saved.steps) && saved.steps.length) {
             saved.steps = d.steps.map((x, i) => Object.assign({}, x, {
-              photo: (saved.steps[i] || {}).photo || null, src: null
+              photo: (saved.steps[i] || {}).photo || null, src: (saved.steps[i] || {}).photo ? null : x.src
             }));
           } else {
             saved.steps = d.steps;
           }
+          if (!(saved.serve && saved.serve.photo)) saved.serve = d.serve;
           if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
           if (!saved.video && d.video) saved.video = d.video;
           this.setState(saved);
@@ -772,6 +812,8 @@ class Component extends DCLogic {
       videoUrl: s.video,
       setVideoUrl: e => this.save({ video: e.target.value }),
       setVideo: el => { if (el && emb && el.src !== emb) el.src = emb; },
+      // Пустой чёрный блок видео показываем только тому, кто редактирует (чтобы вставить ссылку)
+      showVideo: !!emb || ed,
 
       stepsLabel: 'фото: ' + filledCount + ' из ' + (s.steps.length + 1),
       ruOn: s.ruOn,
