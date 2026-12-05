@@ -243,6 +243,9 @@
               <div style="flex: none; padding: 5px 12px; border-radius: 9px; background: #0F1F3D; color: #FFFFFF; font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; letter-spacing: 0.14em;">{{ u.inviteCode }}</div>
             </sc-if>
             <div style="flex: 1; min-width: 110px; font-size: 12px; color: #5A6B87;">{{ u.lastResult }}</div>
+            <sc-if value="{{ u.canEdit }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ u.edit }}" style="flex: none; min-height: 32px; padding: 0 11px; border: 1px solid rgba(15,31,61,0.12); border-radius: 9px; background: #FFFFFF; color: #5A6B87; font-size: 12px; font-weight: 600; cursor: pointer;" style-hover="background: #F4F7FD;">Изменить</button>
+            </sc-if>
             <sc-if value="{{ u.canManage }}" hint-placeholder-val="{{ true }}">
             <button onClick="{{ u.newInvite }}" style="flex: none; min-height: 32px; padding: 0 11px; border: 1px solid rgba(15,31,61,0.12); border-radius: 9px; background: #FFFFFF; color: #5A6B87; font-size: 12px; font-weight: 600; cursor: pointer;" style-hover="background: #F4F7FD;">{{ u.inviteLabel }}</button>
             <button onClick="{{ u.edit }}" style="flex: none; min-height: 32px; padding: 0 11px; border: 1px solid rgba(15,31,61,0.12); border-radius: 9px; background: #FFFFFF; color: #5A6B87; font-size: 12px; font-weight: 600; cursor: pointer;" style-hover="background: #F4F7FD;">Изменить</button>
@@ -620,19 +623,20 @@ class Component extends DCLogic {
     const s = this.state;
     if (!s.fName.trim() || !s.fLogin.trim()) { this.setState({ saveNote: 'Нужны имя и логин' }); return; }
     const hr = this.isHrOnly(s.user);
-    if (hr && s.fId) {
-      const was = s.users.find(x => x.id === s.fId);
-      if (was && (was.role === 'admin' || was.role === 'sous')) { this.setState({ saveNote: 'Эту учётную запись меняет только администратор' }); return; }
-    }
+    // HR может менять у су-шефа имя, локацию, должность и статус, но не роль и не пароль; админов не трогает
+    const was = s.fId ? s.users.find(x => x.id === s.fId) : null;
+    const hrSous = hr && was && was.role === 'sous';
+    if (hr && was && was.role === 'admin') { this.setState({ saveNote: 'Эту учётную запись меняет только администратор' }); return; }
     const row = {
-      name: s.fName.trim(), login: s.fLogin.trim(), role: hr ? 'employee' : s.fRole,
+      name: s.fName.trim(), login: s.fLogin.trim(), role: hrSous ? 'sous' : hr ? 'employee' : s.fRole,
       position: s.fPosition, location: s.fLocation,
       // При правке сохраняем выбранный статус, иначе правка уволенного вернула бы его в «работает»
       active: s.fId ? s.fActive !== '0' : true
     };
     if (s.fId) row.id = s.fId;
     let note = 'Сохранено';
-    if (s.fPass) { row.pass = await this.db.hash(s.fPass); row.invite = ''; }
+    if (s.fPass && hrSous) { note = 'Сохранено. Пароль су-шефа меняет только администратор'; }
+    else if (s.fPass) { row.pass = await this.db.hash(s.fPass); row.invite = ''; }
     else if (!s.fId) {
       // Пароль не задан — выдаём код приглашения, сотрудник заведёт пароль сам
       row.pass = '';
@@ -1099,6 +1103,8 @@ class Component extends DCLogic {
         users: shown.slice().sort((a, b) => (a.active === false) - (b.active === false)).map(u => {
           const fired = u.active === false;
           const locked = hrOnly && (u.role === 'admin' || u.role === 'sous');
+          // Су-шефа HR может изменить (имя, локация, статус), но без кодов, пароля и удаления
+          const hrSousRow = hrOnly && u.role === 'sous';
           const confirming = s.confirmDel === u.id;
           const last = lastByUser[u.id];
           let status = 'нет попыток', statusBg = '#EEF1F6', statusInk = '#5A6B87';
@@ -1111,13 +1117,14 @@ class Component extends DCLogic {
           if (u.invite) { status = 'ждёт входа'; statusBg = '#FFF8E6'; statusInk = '#8A6A00'; }
           return {
             rowBg: fired ? '#F6F7FA' : '#FFFFFF',
-            canManage: !locked, locked, lockedLabel: 'меняет админ',
+            canManage: !locked, locked: locked && !hrSousRow, lockedLabel: 'меняет админ',
+            canEdit: hrSousRow,
             workLabel: fired ? 'Уволен' : 'Работает',
             workBg: fired ? '#EEF1F6' : '#E8F6EE', workInk: fired ? '#5A6B87' : '#1F7A4D',
             workBorder: fired ? 'rgba(15,31,61,0.14)' : 'rgba(31,122,77,0.3)',
             toggleWork: async () => {
               if (!fired && !window.confirm('Отметить «' + u.name + '» как уволенного? Вход на сайт для него будет закрыт.')) return;
-              if (locked) return;
+              if (locked && !hrSousRow) return;
               await this.db.saveUser({ id: u.id, name: u.name, login: u.login, role: u.role, position: u.position, location: u.location || '', active: fired });
               this.setState({ users: await this.db.listUsers(), saveNote: u.name + ': ' + (fired ? 'снова работает' : 'уволен, вход закрыт') });
             },
@@ -1156,7 +1163,7 @@ class Component extends DCLogic {
               ? 'Последняя: ' + last.percent + '% · ' + new Date(last.created_at).toLocaleDateString('ru-RU')
               : '',
             edit: () => {
-              if (locked) return;
+              if (locked && !hrSousRow) return;
               this.setState({
                 fId: u.id, fName: u.name, fLogin: u.login, fPass: '',
                 fPosition: u.position || '', fLocation: u.location || '', fRole: u.role,
