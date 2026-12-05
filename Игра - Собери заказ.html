@@ -103,13 +103,41 @@ button{font-family:inherit}
 (function () {
   var SHELF = window.FL_GAME_SHELF || [], ORDERS = window.FL_GAME_ORDERS || [];
   var ITEM = {}, IS_DRINK = {};
-  SHELF.forEach(function (t, ti) { t.items.forEach(function (it) { ITEM[it[0]] = { e: it[1], ru: it[2] }; if (t.tab === 'Напитки') IS_DRINK[it[0]] = 1; }); });
-  var ZONES = [['main', 'В блюдо / бокс', 'основное'], ['side', 'Отдельно', 'соусник, контейнер'], ['drink', 'К заказу', 'напитки, сахар']];
-  var ZONE_RU = { main: 'в блюдо', side: 'отдельно', drink: 'к заказу' };
+  // Язык игры. Названия блюд — по-английски, как в меню Grab/Gojek. Остальное — на языке пользователя;
+  // на индонезийском просьба гостя такая, какой она приходит в приложении. Свой перевод, без автопереводчика.
+  var LANG = 'ru';
+  try { LANG = localStorage.getItem('foodlab-lang') || 'ru'; } catch (e) {}
+  if (LANG !== 'id' && LANG !== 'en') LANG = 'ru';
+  var IS_RU = LANG === 'ru';
+  var NI = LANG === 'id' ? 3 : LANG === 'en' ? 4 : 2;
+  var TX = {
+    ru: { hw: 'Новый заказ!', h1: 'Собери заказ по чеку', lead: 'Приходит заказ из Grab или Gojek. Прочитай чек и комментарий гостя, собери всё на поднос и отдай.', of: ' из ', order: 'Заказ ', more: function (n) { return 'и ещё ' + n + ' поз.'; }, one: '1 позиция',
+      items: 'Заказанные блюда', note: 'Комментарий гостя', zones: [['В блюдо / бокс', 'основное'], ['Отдельно', 'соусник, контейнер'], ['К заказу', 'напитки, сахар']], here: 'сюда кладём', empty: 'пусто', rm: 'Убрать',
+      back: '← Все заказы', clear: 'Очистить', done: 'Отдать заказ ✓', zoneTo: { main: 'в блюдо', side: 'отдельно', drink: 'к заказу' },
+      noBad: ' — гость просил без этого', noOk: ' — не положили, как просил гость', mustZone: ' — нужно положить ', extra: ' — лишнее, этого нет в заказе',
+      few: function (w, g) { return ' — не хватает: нужно ' + w + ', положено ' + g; }, many: function (w, g) { return ' — слишком много: нужно ' + w + ', положено ' + g; },
+      t3: 'Идеально! Заказ собран верно', t2: 'Почти! Одна ошибка', t1: 'Неплохо, но есть ошибки', t0: 'Гость будет недоволен', time: 'Время: ', list: 'Все заказы', again: 'Ещё раз', next: 'Следующий заказ →' },
+    id: { hw: 'Pesanan baru!', h1: 'Siapkan pesanan sesuai struk', lead: 'Pesanan masuk dari Grab atau Gojek. Baca struk dan catatan tamu, siapkan semuanya di nampan, lalu serahkan.', of: ' dari ', order: 'Pesanan ', more: function (n) { return '+' + n + ' item lagi'; }, one: '1 item',
+      items: 'Produk yang dipesan', note: 'Catatan Pesanan', zones: [['Di piring / box', 'utama'], ['Terpisah', 'wadah saus, kontainer'], ['Untuk pesanan', 'minuman, gula']], here: 'taruh di sini', empty: 'kosong', rm: 'Hapus',
+      back: '← Semua pesanan', clear: 'Kosongkan', done: 'Serahkan pesanan ✓', zoneTo: { main: 'di piring', side: 'terpisah', drink: 'untuk pesanan' },
+      noBad: ' — tamu minta tanpa ini', noOk: ' — tidak dimasukkan, sesuai permintaan tamu', mustZone: ' — harus ditaruh ', extra: ' — berlebih, tidak ada di pesanan',
+      few: function (w, g) { return ' — kurang: perlu ' + w + ', ada ' + g; }, many: function (w, g) { return ' — terlalu banyak: perlu ' + w + ', ada ' + g; },
+      t3: 'Sempurna! Pesanan benar', t2: 'Hampir! Satu kesalahan', t1: 'Lumayan, tapi ada kesalahan', t0: 'Tamu tidak akan puas', time: 'Waktu: ', list: 'Semua pesanan', again: 'Ulangi', next: 'Pesanan berikutnya →' },
+    en: { hw: 'New order!', h1: 'Pack the order by the ticket', lead: 'An order comes in from Grab or Gojek. Read the ticket and the guest\'s note, put everything on the tray and hand it over.', of: ' of ', order: 'Order ', more: function (n) { return '+' + n + ' more'; }, one: '1 item',
+      items: 'Ordered items', note: 'Order notes', zones: [['In the dish / box', 'main'], ['On the side', 'sauce cup, container'], ['With the order', 'drinks, sugar']], here: 'goes here', empty: 'empty', rm: 'Remove',
+      back: '← All orders', clear: 'Clear', done: 'Hand over ✓', zoneTo: { main: 'in the dish', side: 'on the side', drink: 'with the order' },
+      noBad: ' — the guest asked for none', noOk: ' — left out, as the guest asked', mustZone: ' — should go ', extra: ' — extra, not in the order',
+      few: function (w, g) { return ' — missing: need ' + w + ', got ' + g; }, many: function (w, g) { return ' — too many: need ' + w + ', got ' + g; },
+      t3: 'Perfect! Order is correct', t2: 'Almost! One mistake', t1: 'Not bad, but there are mistakes', t0: 'The guest won\'t be happy', time: 'Time: ', list: 'All orders', again: 'Try again', next: 'Next order →' }
+  };
+  var L = TX[LANG];
+  SHELF.forEach(function (t, ti) { t.items.forEach(function (it) { ITEM[it[0]] = { e: it[1], ru: it[NI] || it[2] }; if (t.tab === 'Напитки') IS_DRINK[it[0]] = 1; }); });
+  var ZONES = [['main'], ['side'], ['drink']].map(function (z, i) { return [z[0], L.zones[i][0], L.zones[i][1]]; });
+  var ZONE_RU = L.zoneTo;
+  function tabName(t) { return LANG === 'id' ? (t.tabId || t.tab) : LANG === 'en' ? (t.tabEn || t.tab) : t.tab; }
+  function noteOf(o) { return LANG === 'id' ? o.note : LANG === 'en' ? (o.noteEn || o.note) : o.noteRu; }
+  function tipOf(o) { return LANG === 'id' ? (o.tipId || o.tip) : LANG === 'en' ? (o.tipEn || o.tip) : o.tip; }
   var app = document.getElementById('app');
-  // На русском чек и просьба гостя — по-русски; на других языках — как в настоящем чеке Grab/Gojek
-  var IS_RU = true;
-  try { IS_RU = (localStorage.getItem('foodlab-lang') || 'ru') === 'ru'; } catch (e) {}
   var BKEY = 'foodlab-game-best';
   var best = {};
   try { best = JSON.parse(localStorage.getItem(BKEY) || '{}'); } catch (e) {}
@@ -122,15 +150,14 @@ button{font-family:inherit}
   // ── Список заказов ─────────────────────────────────────────────────────
   function home() {
     clearInterval(timer);
-    app.innerHTML = '<div class="hero"><div class="hw">Новый заказ!</div><h1>Собери заказ по чеку</h1>' +
-      '<p>Приходит заказ из Grab или Gojek. Прочитай чек и комментарий гостя, собери всё на поднос и отдай.' +
-      (IS_RU ? '' : ' Смотри внимательно: «dipisah» — отдельно, «tanpa» — без, «extra» и «tambah» — добавить.') + '</p>' +
-      '<div class="score">⭐ ' + total() + ' из ' + ORDERS.length * 3 + '</div></div>' +
+    app.innerHTML = '<div class="hero"><div class="hw">' + L.hw + '</div><h1>' + L.h1 + '</h1>' +
+      '<p>' + L.lead + '</p>' +
+      '<div class="score">⭐ ' + total() + L.of + ORDERS.length * 3 + '</div></div>' +
       '<div class="orders">' + ORDERS.map(function (o, i) {
         return '<button class="oc" data-o="' + i + '" style="animation-delay:' + i * 40 + 'ms"><span class="st">' + (best[i] != null ? stars(best[i]) : '') + '</span>' +
-          '<div class="hd"><img src="assets/brands/' + o.brand + '.png" alt=""><div><div class="n">Заказ ' + (i + 1) + ' · ' + esc(o.brandName) + '</div><b>' + esc(o.lines[0].replace(/^1× /, '')) + '</b></div></div>' +
-          '<div class="ln">' + esc(o.lines.length > 1 ? 'и ещё ' + (o.lines.length - 1) + ' поз.' : '1 позиция') + '</div>' +
-          '<span class="note">📝 ' + esc(o.noteRu) + '</span></button>';
+          '<div class="hd"><img src="assets/brands/' + o.brand + '.png" alt=""><div><div class="n">' + L.order + (i + 1) + ' · <span data-fl-keep>' + esc(o.brandName) + '</span></div><b data-fl-keep>' + esc(o.lines[0].replace(/^1× /, '')) + '</b></div></div>' +
+          '<div class="ln">' + esc(o.lines.length > 1 ? L.more(o.lines.length - 1) : L.one) + '</div>' +
+          '<span class="note">📝 ' + esc(noteOf(o)) + '</span></button>';
       }).join('') + '</div>';
     [].forEach.call(app.querySelectorAll('[data-o]'), function (b) {
       b.addEventListener('click', function () { start(+b.getAttribute('data-o')); });
@@ -152,22 +179,20 @@ button{font-family:inherit}
     var grab = o.app === 'GrabFood';
     var html = '<div class="play"><div class="ticket"><div class="app" style="background:' + (grab ? 'var(--grab)' : 'var(--gojek)') + '"><span>' + o.app + '</span><span>' + o.id + '</span></div>' +
       '<div class="body"><div style="display:flex;justify-content:space-between;align-items:center"><b>' + esc(o.brandName) + '</b><span class="timer" id="tm">⏱ 0:00</span></div>' +
-      (IS_RU ? '<div class="cat">Заказанные блюда</div>' : '<div class="cat" data-fl-keep>Produk yang dipesan</div>') +
+      '<div class="cat">' + L.items + '</div>' +
       o.lines.map(function (l) { return '<div class="row" data-fl-keep>' + esc(l) + '</div>'; }).join('') +
-      (IS_RU
-        ? '<div class="cat">Комментарий гостя</div><div class="catn">' + esc(o.noteRu) + '</div></div></div>'
-        : '<div class="cat" data-fl-keep>Catatan Pesanan</div><div class="catn"><span data-fl-keep>' + esc(o.note) + '</span><small>' + esc(o.noteRu) + '</small></div></div></div>');
+      '<div class="cat">' + L.note + '</div><div class="catn">' + esc(noteOf(o)) + '</div></div></div>';
     html += '<div class="panel"><div class="trays">' + ZONES.map(function (z) {
       var items = st.tray[z[0]], keys = Object.keys(items);
-      return '<div class="tray' + (st.zone === z[0] ? ' on' : '') + '" data-z="' + z[0] + '"><h4>' + z[1] + '<span>' + (st.zone === z[0] ? 'сюда кладём' : z[2]) + '</span></h4><div class="chipz">' +
-        (keys.length ? keys.map(function (k) { return '<button' + (st.last === z[0] + '|' + k ? ' class="new"' : '') + ' data-rm="' + z[0] + '|' + k + '" title="Убрать">' + ITEM[k].e + ' ' + esc(ITEM[k].ru) + (items[k] > 1 ? ' ×' + items[k] : '') + '</button>'; }).join('') : '<span class="empty">пусто</span>') +
+      return '<div class="tray' + (st.zone === z[0] ? ' on' : '') + '" data-z="' + z[0] + '"><h4>' + z[1] + '<span>' + (st.zone === z[0] ? L.here : z[2]) + '</span></h4><div class="chipz">' +
+        (keys.length ? keys.map(function (k) { return '<button' + (st.last === z[0] + '|' + k ? ' class="new"' : '') + ' data-rm="' + z[0] + '|' + k + '" title="' + L.rm + '">' + ITEM[k].e + ' ' + esc(ITEM[k].ru) + (items[k] > 1 ? ' ×' + items[k] : '') + '</button>'; }).join('') : '<span class="empty">' + L.empty + '</span>') +
         '</div></div>';
     }).join('') + '</div>';
-    html += '<div class="tabs">' + SHELF.map(function (t, ti) { return '<button data-t="' + ti + '" aria-pressed="' + (st.tab === ti) + '">' + esc(t.tab) + '</button>'; }).join('') + '</div>';
+    html += '<div class="tabs">' + SHELF.map(function (t, ti) { return '<button data-t="' + ti + '" aria-pressed="' + (st.tab === ti) + '">' + esc(tabName(t)) + '</button>'; }).join('') + '</div>';
     html += '<div class="shelf">' + SHELF[st.tab].items.map(function (it) {
-      return '<button class="ing" data-add="' + it[0] + '"><span class="e">' + it[1] + '</span><small>' + esc(it[2]) + '</small></button>';
+      return '<button class="ing" data-add="' + it[0] + '"><span class="e">' + it[1] + '</span><small>' + esc(it[NI] || it[2]) + '</small></button>';
     }).join('') + '</div>';
-    html += '<div class="actions"><button class="btn" id="back">← Все заказы</button><button class="btn" id="clear">Очистить</button><button class="btn primary big" id="done">Отдать заказ ✓</button></div></div></div>';
+    html += '<div class="actions"><button class="btn" id="back">' + L.back + '</button><button class="btn" id="clear">' + L.clear + '</button><button class="btn primary big" id="done">' + L.done + '</button></div></div></div>';
     app.innerHTML = html;
     [].forEach.call(app.querySelectorAll('[data-z]'), function (el) { el.addEventListener('click', function (e) { if (e.target.closest('[data-rm]')) return; st.zone = el.getAttribute('data-z'); st.last = ''; play(); }); });
     [].forEach.call(app.querySelectorAll('[data-rm]'), function (el) {
@@ -201,7 +226,7 @@ button{font-family:inherit}
       var nm = ITEM[k].e + ' ' + ITEM[k].ru;
       if (o.no.indexOf(k) >= 0) {
         var put = (got.main[k] || 0) + (got.side[k] || 0) + (got.drink[k] || 0);
-        if (put) bad.push(nm + ' — гость просил без этого'); else good.push(nm + ' — не положили, как просил гость');
+        if (put) bad.push(nm + L.noBad); else good.push(nm + L.noOk);
         return;
       }
       var wantT = 0, gotT = 0, zoneOk = true;
@@ -212,22 +237,22 @@ button{font-family:inherit}
       if (zoneOk) { good.push(nm + (wantT > 1 ? ' ×' + wantT : '')); return; }
       if (wantT === gotT && wantT > 0) {
         var wz = ['main', 'side', 'drink'].filter(function (z) { return (need[z] || {})[k]; })[0];
-        bad.push(nm + ' — нужно положить ' + ZONE_RU[wz]);
-      } else if (!wantT) bad.push(nm + ' — лишнее, этого нет в заказе');
-      else if (gotT < wantT) bad.push(nm + ' — не хватает: нужно ' + wantT + ', положено ' + gotT);
-      else bad.push(nm + ' — слишком много: нужно ' + wantT + ', положено ' + gotT);
+        bad.push(nm + L.mustZone + ZONE_RU[wz]);
+      } else if (!wantT) bad.push(nm + L.extra);
+      else if (gotT < wantT) bad.push(nm + L.few(wantT, gotT));
+      else bad.push(nm + L.many(wantT, gotT));
     });
     var n = bad.length === 0 ? 3 : bad.length === 1 ? 2 : bad.length === 2 ? 1 : 0;
     if (best[st.i] == null || n > best[st.i]) { best[st.i] = n; try { localStorage.setItem(BKEY, JSON.stringify(best)); } catch (e) {} }
     var s = Math.floor((Date.now() - st.t0) / 1000);
-    var title = n === 3 ? 'Идеально! Заказ собран верно' : n === 2 ? 'Почти! Одна ошибка' : n === 1 ? 'Неплохо, но есть ошибки' : 'Гость будет недоволен';
+    var title = n === 3 ? L.t3 : n === 2 ? L.t2 : n === 1 ? L.t1 : L.t0;
     var box = document.createElement('div');
     box.className = 'res';
-    box.innerHTML = '<div class="box"><h2>' + title + '</h2><div class="stars">' + stars(n) + '</div><div class="timer">Время: ' + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + '</div>' +
+    box.innerHTML = '<div class="box"><h2>' + title + '</h2><div class="stars">' + stars(n) + '</div><div class="timer">' + L.time + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + '</div>' +
       '<ul class="list">' + bad.map(function (x) { return '<li class="bad">✗ ' + esc(x) + '</li>'; }).join('') + good.map(function (x) { return '<li class="ok">✓ ' + esc(x) + '</li>'; }).join('') + '</ul>' +
-      '<div class="tip">💡 ' + esc(o.tip) + '</div>' +
-      '<div class="actions"><button class="btn" id="r-list">Все заказы</button><button class="btn" id="r-again">Ещё раз</button>' +
-      (st.i < ORDERS.length - 1 ? '<button class="btn primary" id="r-next">Следующий заказ →</button>' : '') + '</div></div>';
+      '<div class="tip">💡 ' + esc(tipOf(o)) + '</div>' +
+      '<div class="actions"><button class="btn" id="r-list">' + L.list + '</button><button class="btn" id="r-again">' + L.again + '</button>' +
+      (st.i < ORDERS.length - 1 ? '<button class="btn primary" id="r-next">' + L.next + '</button>' : '') + '</div></div>';
     document.body.appendChild(box);
     function close() { box.remove(); }
     box.querySelector('#r-list').addEventListener('click', function () { close(); home(); });
