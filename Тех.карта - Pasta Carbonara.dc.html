@@ -317,13 +317,13 @@ const BASE_STEPS = [
   'Top with fried onion (bawang goreng, 5 g) and parmesan.',
   'Decorate with a sprig of fresh thyme (3 g).'
 ];
-const STEP_SRC = ['','03','','','05','','07','08','09','','final'].map(n => n ? './photos/carbonara/' + n + '.png' : null);
+const STEP_SRC = ['01','02','03','','05','','07','08','09','10','11'].map(n => n ? './photos/carbonara/' + n + '.jpg' : null);
 
 function defaults() {
   return {
     steps: BASE_STEPS.map((text, i) => ({ slotId: 'pc-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: STEP_SRC[i] || null })),
     hero: { photo: null, src: './photos/carbonara/final.png' },
-    serve: { photo: null, src: './photos/carbonara/final.png' },
+    serve: { photo: null, src: './photos/carbonara/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
     prep: [['Boiled Spaghetti (S/F)','100 g','100 g'],['Bacon','50 g','50 g'],['Onion','80 g','40 g'],['Cream','100 g','100 g'],['Egg yolk (1 Whole)','50 g','50 g'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Bawang goreng','5 g','5 g'],['Parmesan','5 g','5 g'],['Fresh thyme','3 g','3 g'],['TOTAL WEIGHT','422 g','382 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
@@ -417,11 +417,12 @@ class Component extends DCLogic {
       const d = defaults();
       if (Array.isArray(saved.steps) && saved.steps.length) {
         saved.steps = d.steps.map((x, i) => Object.assign({}, x, {
-          photo: (saved.steps[i] || {}).photo || null, src: null
+          photo: (saved.steps[i] || {}).photo || null, src: (saved.steps[i] || {}).photo ? null : x.src
         }));
       } else {
         saved.steps = d.steps;
       }
+      if (!(saved.serve && saved.serve.photo)) saved.serve = d.serve;
       if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
       if (!saved.video && d.video) saved.video = d.video;
       this.setState(saved);
@@ -438,11 +439,12 @@ class Component extends DCLogic {
           const d = defaults();
           if (Array.isArray(saved.steps) && saved.steps.length) {
             saved.steps = d.steps.map((x, i) => Object.assign({}, x, {
-              photo: (saved.steps[i] || {}).photo || null, src: null
+              photo: (saved.steps[i] || {}).photo || null, src: (saved.steps[i] || {}).photo ? null : x.src
             }));
           } else {
             saved.steps = d.steps;
           }
+          if (!(saved.serve && saved.serve.photo)) saved.serve = d.serve;
           if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
           if (!saved.video && d.video) saved.video = d.video;
           this.setState(saved);
