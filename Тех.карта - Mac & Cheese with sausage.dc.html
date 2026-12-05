@@ -290,15 +290,50 @@ const PREP_V = 2;
 
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
-const RU = [];
+const RU = [
+  'подготовить продукты по тех.карте: сливки, чеддер, моцарелла, говяжья колбаска, отварные макароны',
+  'налить сливки в миску на весах',
+  'добавить тёртый чеддер',
+  'добавить тёртую моцареллу — это основа сырного соуса',
+  'взять говяжью колбаску — 70 гр',
+  'сделать на колбаске неглубокие косые надрезы',
+  'разогреть сковороду с ароматным маслом 20 мл и выложить колбаску',
+  'обжарить колбаску со всех сторон до румяного цвета',
+  'вылить сырную смесь на горячую сковороду и мешать, пока сыр не расплавится',
+  'добавить отварные макароны 100 гр',
+  'добавить чесночную пасту 5 гр, соль 2 гр и перец 2 гр, перемешать, чтобы соус покрыл все макароны',
+  'выложить макароны в бокс, собрать весь соус со сковороды',
+  'положить колбаску сверху на макароны',
+  'посыпать рубленой петрушкой',
+  'посыпать пармезаном 5 гр',
+  'украсить веточками зелени'
+];
 
-const BASE_STEPS = [];
+const BASE_STEPS = [
+  'prepare products by the tech card: cream, cheddar, mozzarella, beef sausage, boiled macaroni',
+  'pour cream into a bowl on the scale',
+  'add grated cheddar',
+  'add grated mozzarella — this is the cheese sauce base',
+  'take a beef sausage — 70 gr',
+  'make shallow diagonal cuts on the sausage',
+  'heat the frying pan with aromatic oil 20 ml and put the sausage in',
+  'fry the sausage on all sides until browned',
+  'pour the cheese mix into a hot pan and stir until the cheese melts',
+  'add boiled macaroni 100 gr',
+  'add garlic paste 5 gr, salt 2 gr and pepper 2 gr, stir until the sauce coats all the macaroni',
+  'put the macaroni in the box, scrape all the sauce from the pan',
+  'put the sausage on top of the macaroni',
+  'sprinkle with chopped parsley',
+  'sprinkle with parmesan 5 gr',
+  'garnish with sprigs of greens'
+];
+const STEP_SRC = BASE_STEPS.map((t, i) => './photos/mac-cheese-sausage/' + String(i + 1).padStart(2, '0') + '.jpg');
 
 function defaults() {
   return {
-    steps: BASE_STEPS.map((text, i) => ({ slotId: 'mcs-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: null })),
+    steps: BASE_STEPS.map((text, i) => ({ slotId: 'mcs-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: STEP_SRC[i] || null })),
     hero: { photo: null, src: null },
-    serve: { photo: null, src: null },
+    serve: { photo: null, src: './photos/mac-cheese-sausage/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
     prep: [['Boiled Macaroni (S/F)','100 g','100 g'],['Cheese sauce (S/F)','100 g','100 g'],['Beef Sausage small','70 g','70 g'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['TOTAL WEIGHT','304 g','304 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
@@ -392,11 +427,12 @@ class Component extends DCLogic {
       const d = defaults();
       if (Array.isArray(saved.steps) && saved.steps.length) {
         saved.steps = d.steps.map((x, i) => Object.assign({}, x, {
-          photo: (saved.steps[i] || {}).photo || null, src: null
+          photo: (saved.steps[i] || {}).photo || null, src: (saved.steps[i] || {}).photo ? null : x.src
         }));
       } else {
         saved.steps = d.steps;
       }
+      if (!(saved.serve && saved.serve.photo)) saved.serve = d.serve;
       if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
       if (!saved.video && d.video) saved.video = d.video;
       this.setState(saved);
@@ -413,11 +449,12 @@ class Component extends DCLogic {
           const d = defaults();
           if (Array.isArray(saved.steps) && saved.steps.length) {
             saved.steps = d.steps.map((x, i) => Object.assign({}, x, {
-              photo: (saved.steps[i] || {}).photo || null, src: null
+              photo: (saved.steps[i] || {}).photo || null, src: (saved.steps[i] || {}).photo ? null : x.src
             }));
           } else {
             saved.steps = d.steps;
           }
+          if (!(saved.serve && saved.serve.photo)) saved.serve = d.serve;
           if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
           if (!saved.video && d.video) saved.video = d.video;
           this.setState(saved);
