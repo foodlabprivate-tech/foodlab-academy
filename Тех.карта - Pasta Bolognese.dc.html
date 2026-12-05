@@ -290,15 +290,42 @@ const PREP_V = 2;
 
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
-const RU = [];
+const RU = [
+  'подготовить продукты по тех.карте: соус болоньезе, томатный соус для пиццы, отварные фузилли',
+  'взвесить соус болоньезе — 150 гр',
+  'добавить томатный соус для пиццы — 100 гр',
+  'разогреть сковороду с ароматным маслом 20 мл и выложить соусы',
+  'прогреть соус, помешивая',
+  'добавить отварные фузилли 100 гр',
+  'перемешать, чтобы соус покрыл всю пасту',
+  'посолить 2 гр и поперчить 2 гр, держать на огне и мешать 1–2 мин, пока паста не прогреется',
+  'выложить пасту в бокс, собрать весь соус со сковороды',
+  'посыпать пармезаном 5 гр',
+  'посыпать рубленой петрушкой',
+  'украсить веточками зелени'
+];
 
-const BASE_STEPS = [];
+const BASE_STEPS = [
+  'prepare products by the tech card: bolognese sauce, tomato pizza sauce, boiled fusilli',
+  'weigh the bolognese sauce — 150 gr',
+  'add tomato pizza sauce — 100 gr',
+  'heat the frying pan with aromatic oil 20 ml and pour in the sauces',
+  'heat the sauce, stirring',
+  'add boiled fusilli 100 gr',
+  'mix so the sauce covers all the pasta',
+  'add salt 2 gr and pepper 2 gr, keep on the heat and stir for 1–2 min until hot',
+  'put the pasta in the box, scrape all the sauce from the pan',
+  'sprinkle with parmesan 5 gr',
+  'sprinkle with chopped parsley',
+  'garnish with sprigs of greens'
+];
+const STEP_SRC = BASE_STEPS.map((t, i) => './photos/pasta-bolognese/' + String(i + 1).padStart(2, '0') + '.jpg');
 
 function defaults() {
   return {
-    steps: BASE_STEPS.map((text, i) => ({ slotId: 'pb-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: null })),
+    steps: BASE_STEPS.map((text, i) => ({ slotId: 'pb-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: STEP_SRC[i] || null })),
     hero: { photo: null, src: null },
-    serve: { photo: null, src: null },
+    serve: { photo: null, src: './photos/pasta-bolognese/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
     prep: [['Boiled Fusilli (S/F)','100 g','100 g'],['Bolognese sauce (S/F)','150 g','150 g'],['Tomato pizza sauce (S/F)','100 g','100 g'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['TOTAL WEIGHT','379 g','379 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
@@ -392,11 +419,12 @@ class Component extends DCLogic {
       const d = defaults();
       if (Array.isArray(saved.steps) && saved.steps.length) {
         saved.steps = d.steps.map((x, i) => Object.assign({}, x, {
-          photo: (saved.steps[i] || {}).photo || null, src: null
+          photo: (saved.steps[i] || {}).photo || null, src: (saved.steps[i] || {}).photo ? null : x.src
         }));
       } else {
         saved.steps = d.steps;
       }
+      if (!(saved.serve && saved.serve.photo)) saved.serve = d.serve;
       if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
       if (!saved.video && d.video) saved.video = d.video;
       this.setState(saved);
@@ -413,11 +441,12 @@ class Component extends DCLogic {
           const d = defaults();
           if (Array.isArray(saved.steps) && saved.steps.length) {
             saved.steps = d.steps.map((x, i) => Object.assign({}, x, {
-              photo: (saved.steps[i] || {}).photo || null, src: null
+              photo: (saved.steps[i] || {}).photo || null, src: (saved.steps[i] || {}).photo ? null : x.src
             }));
           } else {
             saved.steps = d.steps;
           }
+          if (!(saved.serve && saved.serve.photo)) saved.serve = d.serve;
           if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
           if (!saved.video && d.video) saved.video = d.video;
           this.setState(saved);
