@@ -327,7 +327,7 @@ function defaults() {
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
     prep: [['Boiled Spaghetti (S/F)','100 g','100 g'],['Bacon','50 g','50 g'],['Onion','80 g','40 g'],['Cream','100 g','100 g'],['Egg yolk (1 Whole)','50 g','50 g'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Bawang goreng','5 g','5 g'],['Parmesan','5 g','5 g'],['Fresh thyme','3 g','3 g'],['TOTAL WEIGHT','422 g','382 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
-    video: 'https://youtu.be/bDuYEcZY2k8',
+    video: 'https://www.youtube.com/watch?v=aNW5mQHmb-M',
     portionDraft: false
   };
 }
@@ -424,7 +424,7 @@ class Component extends DCLogic {
       }
       if (!(saved.serve && saved.serve.photo)) saved.serve = d.serve;
       if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
-      if (!saved.video && d.video) saved.video = d.video;
+      if ((!saved.video || saved.video === 'https://youtu.be/bDuYEcZY2k8') && d.video) saved.video = d.video;
       this.setState(saved);
     } catch (e) {}
   }
@@ -446,7 +446,7 @@ class Component extends DCLogic {
           }
           if (!(saved.serve && saved.serve.photo)) saved.serve = d.serve;
           if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
-          if (!saved.video && d.video) saved.video = d.video;
+          if ((!saved.video || saved.video === 'https://youtu.be/bDuYEcZY2k8') && d.video) saved.video = d.video;
           this.setState(saved);
         }
       }
