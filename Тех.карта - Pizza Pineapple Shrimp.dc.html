@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 2;
+const PREP_V = 3;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -291,7 +291,7 @@ const PREP_V = 2;
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
 const RU = [
-  'подготовить продукты по тех.карте: шар теста 350 гр, белый соус для пиццы, моцарелла, жареный ананас, креветки, руккола, пармезан',
+  'подготовить продукты по тех.карте: шар теста 350 гр, белый соус для пиццы, моцарелла, жареный ананас, креветки, руккола, пармезан, Honey Mustard Dressing',
   'достать шар теста из контейнера',
   'отделить один шар теста скребком',
   'присыпать стол мукой',
@@ -300,38 +300,42 @@ const RU = [
   'выложить круглую основу на стол',
   'распределить белый соус 100 гр ложкой, оставив край свободным',
   'равномерно распределить моцареллу 80 гр',
-  'выложить жареный ананас 80 гр',
-  'выложить креветки 75 гр',
+  'выложить жареный ананас 80 гр — это полуфабрикат, ананас заранее обжарен с сахаром',
+  'креветки уже очищены: разрезать их пополам и выложить сырыми — 75 гр',
   'переложить пиццу на лопату',
   'поставить пиццу в печь и выпекать 2,5 мин: верх 390°, низ 320°',
   'достать пиццу из печи лопатой',
+  'смазать борта ароматным маслом 5 гр кисточкой',
   'нарезать пиццу на 8 кусков',
   'выложить сверху рукколу 20 гр',
+  'полить Honey Mustard Dressing 30 мл',
   'посыпать пармезаном 10 гр',
-  'переложить пиццу в коробку и полить ароматным маслом 5 гр'
+  'переложить пиццу в коробку'
 ];
 
 const BASE_STEPS = [
-  'prepare products by the tech card: dough ball 350 gr, white pizza sauce, mozzarella, fried pineapple, shrimp, arugula, parmesan',
-  'take a dough ball out of the dough box',
-  'separate one dough ball with the scraper',
-  'dust the table with flour',
-  'stretch the dough: press with your fingers from the center to the sides, forming a circle',
-  'lift the dough and stretch it in your hands to the full size',
-  'lay the round base on the table',
-  'spread white pizza sauce 100 gr with a spoon, leaving the edge free',
-  'distribute mozzarella 80 gr evenly',
-  'lay out fried pineapple 80 gr',
-  'lay out the shrimp 75 gr',
-  'transfer the pizza onto the peel',
-  'place the pizza in the oven and bake for 2.5 min: top 390°, bottom 320°',
-  'take the pizza out of the oven with the peel',
-  'cut the pizza into 8 slices',
-  'lay out arugula 20 gr on top',
-  'sprinkle with parmesan 10 gr',
-  'put the pizza in the box and drizzle aromatic oil 5 gr'
+  'Prepare the products according to the tech card: 350 g dough ball, white pizza sauce, mozzarella, fried pineapple, shrimp, arugula, parmesan, Honey Mustard Dressing',
+  'Take the dough ball out of the container',
+  'Separate one dough ball with a scraper',
+  'Dust the table with flour',
+  'Stretch the dough: press with your fingers from the center to the edges, forming a circle',
+  'Lift the dough and stretch it in your hands to the right size',
+  'Put the round base on the table',
+  'Spread 100 g of white sauce with a spoon, leaving the edge free',
+  'Spread 80 g of mozzarella evenly',
+  'Lay out 80 g of fried pineapple — it is a semi-finished product, pre-fried with sugar',
+  'The shrimp are already peeled: cut them in half and lay them out raw — 75 g',
+  'Transfer the pizza onto the peel',
+  'Place the pizza in the oven and bake for 2.5 min: top 390°, bottom 320°',
+  'Take the pizza out of the oven with the peel',
+  'Brush the crust with 5 g of aromatic oil',
+  'Cut the pizza into 8 slices',
+  'Put 20 g of arugula on top',
+  'Drizzle with 30 ml of Honey Mustard Dressing',
+  'Sprinkle with 10 g of parmesan',
+  'Put the pizza into the box'
 ];
-const STEP_SRC = BASE_STEPS.map((t, i) => './photos/pizza-pineapple-shrimp/' + String(i + 1).padStart(2, '0') + '.jpg');
+const STEP_SRC = ['01','02','03','04','05','06','07','08','09','10','11','12','13','14','','15','16','','17',''].map(n => n ? './photos/pizza-pineapple-shrimp/' + n + '.jpg' : null);
 
 function defaults() {
   return {
@@ -339,7 +343,7 @@ function defaults() {
     hero: { photo: null, src: null },
     serve: { photo: null, src: './photos/pizza-pineapple-shrimp/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Pizza Dough (S/F)','350 g','350 g'],['White Pizza sauce (S/F)','100 g','100 g'],['Mozzarella','80 g','80 g'],['Fried Pineapple (S/F)','80 g','80 g'],['Shrimp 20-25','150 g','75 g'],['Arugula','40 g','20 g'],['Parmesan','10 g','10 g'],['Aromatic oil (S/F)','5 g','5 g'],['TOTAL WEIGHT','815 g','720 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    prep: [['Pizza Dough (S/F)','350 g','350 g'],['White Pizza sauce (S/F)','100 g','100 g'],['Mozzarella','80 g','80 g'],['Fried Pineapple (S/F)','80 g','80 g'],['Shrimp 20-25','150 g','75 g'],['Arugula','40 g','20 g'],['Honey Mustard Dressing (S/F)','30 ml','30 ml'],['Parmesan','10 g','10 g'],['Aromatic oil (S/F)','5 g','5 g'],['TOTAL WEIGHT','845 g','750 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
     video: 'https://youtu.be/pom9QawIoPA',
     portionDraft: false

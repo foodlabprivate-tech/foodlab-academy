@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 2;
+const PREP_V = 3;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -296,34 +296,30 @@ const RU = [
   'нарезать лосось кубиками ~2 см',
   'разогреть сковороду и налить ароматное масло 20 мл',
   'выложить лосось на сковороду и обжарить со всех сторон до светло-золотистого цвета',
+  'влить сливки 100 мл, добавить соль 2 гр, перец 2 гр, чесночную пасту 5 гр и соус песто 30 гр, перемешать и прогреть, пока соус не загустеет',
   'прогреть отварные фузилли 100 гр в кипящей воде 30 сек в сите',
-  'добавить фузилли к лососю и перемешать',
-  'добавить соус песто 30 гр и чесночную пасту 5 гр',
-  'хорошо перемешать, чтобы вся паста стала зелёной',
-  'влить сливки 100 мл',
-  'посолить 2 гр и поперчить 2 гр, перемешивать и держать на огне, пока соус не загустеет (~1 мин)',
+  'переложить фузилли в сковороду и перемешать, чтобы вся паста стала зелёной',
+  'посыпать рубленой петрушкой прямо в сковороде и перемешать',
   'выложить пасту в бокс, собрать весь соус со сковороды',
   'посыпать пармезаном 5 гр',
-  'украсить зеленью 5 гр'
+  'сверху положить веточку тимьяна'
 ];
 
 const BASE_STEPS = [
-  'prepare products by the tech card: salmon, pesto, cream, boiled fusilli',
-  'weigh the salmon on the scale — 50 gr',
-  'cut the salmon into cubes ~2 cm',
-  'heat the frying pan and add aromatic oil 20 ml',
-  'put the salmon in the pan and fry on all sides until light golden',
-  'warm up boiled fusilli 100 gr in boiling water for 30 sec with a strainer',
-  'add the fusilli to the salmon and mix',
-  'add pesto sauce 30 gr and garlic paste 5 gr',
-  'mix well so all the pasta is green',
-  'pour in cream 100 ml',
-  'add salt 2 gr and pepper 2 gr, stir and cook until the sauce thickens (~1 min)',
-  'put the pasta in the box, scrape all the sauce from the pan',
-  'sprinkle with parmesan 5 gr',
-  'garnish with greens 5 gr'
+  'Prepare the products according to the tech card: salmon, pesto, cream, boiled fusilli',
+  'Weigh the salmon on the scale — 50 g',
+  'Cut the salmon into ~2 cm cubes',
+  'Heat the pan and pour in 20 ml of aromatic oil',
+  'Put the salmon in the pan and fry on all sides until light golden',
+  'Pour in 100 ml of cream, add 2 g of salt, 2 g of pepper, 5 g of garlic paste and 30 g of pesto sauce, stir and heat until the sauce thickens',
+  'Heat 100 g of boiled fusilli in boiling water for 30 sec in a sieve',
+  'Transfer the fusilli to the pan and stir until all the pasta is green',
+  'Sprinkle chopped parsley right in the pan and stir',
+  'Put the pasta into the box, collecting all the sauce from the pan',
+  'Sprinkle with 5 g of parmesan',
+  'Put a sprig of thyme on top'
 ];
-const STEP_SRC = BASE_STEPS.map((t, i) => './photos/pasta-salmon-pesto/' + String(i + 1).padStart(2, '0') + '.jpg');
+const STEP_SRC = ['01','02','03','04','05','10','06','09','','12','13','14'].map(n => n ? './photos/pasta-salmon-pesto/' + n + '.jpg' : null);
 
 function defaults() {
   return {
@@ -331,7 +327,7 @@ function defaults() {
     hero: { photo: null, src: null },
     serve: { photo: null, src: './photos/pasta-salmon-pesto/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Boiled Fusilli (S/F)','100 g','100 g'],['Salmon','70 g','50 g'],['Pesto sauce (S/F)','30 g','30 g'],['Cream','100 ml','100 ml'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['TOTAL WEIGHT','334 g','314 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    prep: [['Boiled Fusilli (S/F)','100 g','100 g'],['Salmon','70 g','50 g'],['Pesto sauce (S/F)','30 g','30 g'],['Cream','100 ml','100 ml'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['Fresh thyme','2 g','2 g'],['TOTAL WEIGHT','336 g','316 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
     video: 'https://www.youtube.com/watch?v=4pAKdehHQUw',
     portionDraft: false

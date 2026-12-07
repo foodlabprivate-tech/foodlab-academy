@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 2;
+const PREP_V = 3;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -296,30 +296,30 @@ const RU = [
   'добавить томатный соус для пиццы — 100 гр',
   'разогреть сковороду с ароматным маслом 20 мл и выложить соусы',
   'прогреть соус, помешивая',
-  'добавить отварные фузилли 100 гр',
-  'перемешать, чтобы соус покрыл всю пасту',
-  'посолить 2 гр и поперчить 2 гр, держать на огне и мешать 1–2 мин, пока паста не прогреется',
+  'отдельно прогреть отварные фузилли 100 гр в кипящей воде',
+  'добавить фузилли в соус и перемешать',
+  'попробовать и при необходимости посолить и поперчить, держать на огне 1–2 мин, помешивая',
   'выложить пасту в бокс, собрать весь соус со сковороды',
   'посыпать пармезаном 5 гр',
   'посыпать рубленой петрушкой',
-  'украсить веточками зелени'
+  'сверху положить веточку тимьяна'
 ];
 
 const BASE_STEPS = [
-  'prepare products by the tech card: bolognese sauce, tomato pizza sauce, boiled fusilli',
-  'weigh the bolognese sauce — 150 gr',
-  'add tomato pizza sauce — 100 gr',
-  'heat the frying pan with aromatic oil 20 ml and pour in the sauces',
-  'heat the sauce, stirring',
-  'add boiled fusilli 100 gr',
-  'mix so the sauce covers all the pasta',
-  'add salt 2 gr and pepper 2 gr, keep on the heat and stir for 1–2 min until hot',
-  'put the pasta in the box, scrape all the sauce from the pan',
-  'sprinkle with parmesan 5 gr',
-  'sprinkle with chopped parsley',
-  'garnish with sprigs of greens'
+  'Prepare the products according to the tech card: bolognese sauce, tomato pizza sauce, boiled fusilli',
+  'Weigh the bolognese sauce — 150 g',
+  'Add the tomato pizza sauce — 100 g',
+  'Heat the pan with 20 ml of aromatic oil and put in the sauces',
+  'Heat the sauce, stirring',
+  'Separately heat 100 g of boiled fusilli in boiling water',
+  'Add the fusilli to the sauce and stir',
+  'Taste and add salt and pepper if needed, keep on the heat for 1–2 min, stirring',
+  'Put the pasta into the box, collecting all the sauce from the pan',
+  'Sprinkle with 5 g of parmesan',
+  'Sprinkle with chopped parsley',
+  'Put a sprig of thyme on top'
 ];
-const STEP_SRC = BASE_STEPS.map((t, i) => './photos/pasta-bolognese/' + String(i + 1).padStart(2, '0') + '.jpg');
+const STEP_SRC = ['01','02','03','04','05','','06','08','09','10','11','12'].map(n => n ? './photos/pasta-bolognese/' + n + '.jpg' : null);
 
 function defaults() {
   return {
@@ -327,7 +327,7 @@ function defaults() {
     hero: { photo: null, src: null },
     serve: { photo: null, src: './photos/pasta-bolognese/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Boiled Fusilli (S/F)','100 g','100 g'],['Bolognese sauce (S/F)','150 g','150 g'],['Tomato pizza sauce (S/F)','100 g','100 g'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['TOTAL WEIGHT','379 g','379 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    prep: [['Boiled Fusilli (S/F)','100 g','100 g'],['Bolognese sauce (S/F)','150 g','150 g'],['Tomato pizza sauce (S/F)','100 g','100 g'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['Fresh thyme','2 g','2 g'],['TOTAL WEIGHT','381 g','381 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
     video: 'https://www.youtube.com/watch?v=mP6HT7C3pL4',
     portionDraft: false

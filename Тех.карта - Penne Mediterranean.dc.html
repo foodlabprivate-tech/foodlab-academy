@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 2;
+const PREP_V = 3;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -293,39 +293,37 @@ const PREP_V = 2;
 const RU = [
   'подготовить продукты по тех.карте: креветки, оливки, томатный соус для пиццы, отварные пенне',
   'взвесить томатный соус — 150 гр',
-  'разрезать креветки вдоль спинки',
-  'разогреть сковороду и налить ароматное масло 20 мл',
-  'выложить креветки на сковороду и обжарить с двух сторон до розового цвета',
-  'прогреть отварные пенне 100 гр в кипящей воде 30 сек в сите',
-  'добавить пенне к креветкам и перемешать',
-  'влить томатный соус 150 гр',
-  'добавить чесночную пасту 5 гр, соль 2 гр и перец 2 гр, перемешать и прогреть, пока соус не станет горячим',
+  'разрезать креветки вдоль спинки пополам и удалить кишечную вену',
   'нарезать чёрные оливки кольцами — 20 гр',
-  'добавить оливки на сковороду и перемешать',
+  'разогреть сковороду и налить ароматное масло 20 мл',
+  'выложить креветки и оливки на сковороду и обжарить вместе, пока креветки не станут розовыми',
+  'влить томатный соус 150 гр и добавить чесночную пасту 5 гр, перемешать',
+  'попробовать и при необходимости посолить и поперчить',
+  'прогреть отварные пенне 100 гр в кипящей воде 30 сек в сите',
+  'добавить пенне в сковороду и перемешать',
+  'посыпать рубленой петрушкой',
   'выложить пасту в бокс, собрать весь соус со сковороды',
   'посыпать пармезаном 5 гр',
-  'посыпать рубленой петрушкой',
-  'украсить веточками зелени'
+  'сверху положить веточку тимьяна'
 ];
 
 const BASE_STEPS = [
-  'prepare products by the tech card: shrimp, olives, tomato pizza sauce, boiled penne',
-  'weigh the tomato pizza sauce — 150 gr',
-  'cut the shrimp along the back',
-  'heat the frying pan and add aromatic oil 20 ml',
-  'put the shrimp in the pan and fry on both sides until pink',
-  'warm up boiled penne 100 gr in boiling water for 30 sec with a strainer',
-  'add the penne to the shrimp and mix',
-  'pour in the tomato sauce 150 gr',
-  'add garlic paste 5 gr, salt 2 gr and pepper 2 gr, mix and heat until the sauce is hot',
-  'cut the black olives into rings — 20 gr',
-  'add the olives to the pan and mix',
-  'put the pasta in the box, scrape all the sauce from the pan',
-  'sprinkle with parmesan 5 gr',
-  'sprinkle with chopped parsley',
-  'garnish with sprigs of greens'
+  'Prepare the products according to the tech card: shrimp, olives, tomato pizza sauce, boiled penne',
+  'Weigh the tomato sauce — 150 g',
+  'Cut the shrimp in half along the back and remove the vein',
+  'Slice the black olives into rings — 20 g',
+  'Heat the pan and pour in 20 ml of aromatic oil',
+  'Put the shrimp and olives in the pan and fry together until the shrimp turn pink',
+  'Pour in 150 g of tomato sauce and add 5 g of garlic paste, stir',
+  'Taste and add salt and pepper if needed',
+  'Heat 100 g of boiled penne in boiling water for 30 sec in a sieve',
+  'Add the penne to the pan and stir',
+  'Sprinkle with chopped parsley',
+  'Put the pasta into the box, collecting all the sauce from the pan',
+  'Sprinkle with 5 g of parmesan',
+  'Put a sprig of thyme on top'
 ];
-const STEP_SRC = BASE_STEPS.map((t, i) => './photos/penne-mediterranean/' + String(i + 1).padStart(2, '0') + '.jpg');
+const STEP_SRC = ['01','02','03','10','04','05','','','06','09','','12','13','15'].map(n => n ? './photos/penne-mediterranean/' + n + '.jpg' : null);
 
 function defaults() {
   return {
@@ -333,7 +331,7 @@ function defaults() {
     hero: { photo: null, src: null },
     serve: { photo: null, src: './photos/penne-mediterranean/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Boiled Penne (S/F)','100 g','100 g'],['Shrimp','100 g','50 g'],['Tomat Pizza sauce (S/F)','150 g','150 g'],['Black Olives','20 ml','20 ml'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['TOTAL WEIGHT','404 g','354 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    prep: [['Boiled Penne (S/F)','100 g','100 g'],['Shrimp','100 g','50 g'],['Tomat Pizza sauce (S/F)','150 g','150 g'],['Black Olives','20 g','20 g'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['Fresh thyme','2 g','2 g'],['TOTAL WEIGHT','406 g','356 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
     video: 'https://youtu.be/WdEaSxa6slM',
     portionDraft: false

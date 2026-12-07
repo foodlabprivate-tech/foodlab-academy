@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 2;
+const PREP_V = 3;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -292,42 +292,42 @@ const PREP_V = 2;
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
 const RU = [
   'подготовить продукты по тех.карте: сливки, чеддер, моцарелла, говяжья колбаска, отварные макароны',
-  'налить сливки в миску на весах',
-  'добавить тёртый чеддер',
-  'добавить тёртую моцареллу — это основа сырного соуса',
+  'налить сливки 100 мл в миску на весах',
+  'добавить тёртый чеддер 20 гр',
+  'добавить тёртую моцареллу 20 гр',
   'взять говяжью колбаску — 70 гр',
   'сделать на колбаске неглубокие косые надрезы',
   'разогреть сковороду с ароматным маслом 20 мл и выложить колбаску',
-  'обжарить колбаску со всех сторон до румяного цвета',
-  'вылить сырную смесь на горячую сковороду и мешать, пока сыр не расплавится',
-  'добавить отварные макароны 100 гр',
-  'добавить чесночную пасту 5 гр, соль 2 гр и перец 2 гр, перемешать, чтобы соус покрыл все макароны',
+  'обжарить колбаску на сковороде со всех сторон до румяного цвета',
+  'переложить колбаску в корзину фритюрницы, только чтобы стекло масло. Во фритюре не жарить',
+  'вылить сливки с сырами на сковороду, добавить чесночную пасту 5 гр, соль 2 гр и перец 2 гр, мешать, пока сыр не расплавится',
+  'прогреть отварные макароны 100 гр в кипящей воде',
+  'добавить макароны в сырный соус и перемешать, чтобы соус покрыл все макароны',
   'выложить макароны в бокс, собрать весь соус со сковороды',
   'положить колбаску сверху на макароны',
-  'посыпать рубленой петрушкой',
-  'посыпать пармезаном 5 гр',
-  'украсить веточками зелени'
+  'посыпать рубленой петрушкой и пармезаном 5 гр',
+  'сверху положить веточку тимьяна'
 ];
 
 const BASE_STEPS = [
-  'prepare products by the tech card: cream, cheddar, mozzarella, beef sausage, boiled macaroni',
-  'pour cream into a bowl on the scale',
-  'add grated cheddar',
-  'add grated mozzarella — this is the cheese sauce base',
-  'take a beef sausage — 70 gr',
-  'make shallow diagonal cuts on the sausage',
-  'heat the frying pan with aromatic oil 20 ml and put the sausage in',
-  'fry the sausage on all sides until browned',
-  'pour the cheese mix into a hot pan and stir until the cheese melts',
-  'add boiled macaroni 100 gr',
-  'add garlic paste 5 gr, salt 2 gr and pepper 2 gr, stir until the sauce coats all the macaroni',
-  'put the macaroni in the box, scrape all the sauce from the pan',
-  'put the sausage on top of the macaroni',
-  'sprinkle with chopped parsley',
-  'sprinkle with parmesan 5 gr',
-  'garnish with sprigs of greens'
+  'Prepare the products according to the tech card: cream, cheddar, mozzarella, beef sausage, boiled macaroni',
+  'Pour 100 ml of cream into a bowl on the scale',
+  'Add 20 g of grated cheddar',
+  'Add 20 g of grated mozzarella',
+  'Take the beef sausage — 70 g',
+  'Make shallow diagonal cuts on the sausage',
+  'Heat the pan with 20 ml of aromatic oil and put the sausage in',
+  'Fry the sausage in the pan on all sides until browned',
+  'Put the sausage in the fryer basket only to drain the oil. Do not deep-fry it',
+  'Pour the cream with cheeses into the pan, add 5 g of garlic paste, 2 g of salt and 2 g of pepper, stir until the cheese melts',
+  'Heat 100 g of boiled macaroni in boiling water',
+  'Add the macaroni to the cheese sauce and stir so the sauce coats all the macaroni',
+  'Put the macaroni into the box, collecting all the sauce from the pan',
+  'Put the sausage on top of the macaroni',
+  'Sprinkle with chopped parsley and 5 g of parmesan',
+  'Put a sprig of thyme on top'
 ];
-const STEP_SRC = BASE_STEPS.map((t, i) => './photos/mac-cheese-sausage/' + String(i + 1).padStart(2, '0') + '.jpg');
+const STEP_SRC = ['01','02','03','04','05','06','07','08','13','09','','10','12','14','15','16'].map(n => n ? './photos/mac-cheese-sausage/' + n + '.jpg' : null);
 
 function defaults() {
   return {
@@ -335,7 +335,7 @@ function defaults() {
     hero: { photo: null, src: null },
     serve: { photo: null, src: './photos/mac-cheese-sausage/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Boiled Macaroni (S/F)','100 g','100 g'],['Cheese sauce (S/F)','100 g','100 g'],['Beef Sausage small','70 g','70 g'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['TOTAL WEIGHT','304 g','304 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    prep: [['Boiled Macaroni (S/F)','100 g','100 g'],['Cream','100 ml','100 ml'],['Mozzarella','20 g','20 g'],['Cheddar','20 g','20 g'],['Beef Sausage small','70 g','70 g'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['Fresh thyme','2 g','2 g'],['TOTAL WEIGHT','346 g','346 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
     video: 'https://www.youtube.com/watch?v=0G6LAkpErgc',
     portionDraft: false

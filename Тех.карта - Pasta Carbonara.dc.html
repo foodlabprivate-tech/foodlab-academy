@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 3;
+const PREP_V = 4;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -291,33 +291,33 @@ const PREP_V = 3;
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
 const RU = [
+  'Прогреть отварные спагетти (100 г) в кипящей воде.',
   'Разогреть на сковороде ароматическое масло (20 мл).',
   'Выложить в сковороду бекон (50 г), нарезанный соломкой 1 см, и лук (40 г), нарезанный соломкой.',
-  'Обжарить вместе на среднем огне до карамелизации.',
-  'Добавить чесночную пасту (5 г).',
-  'Влить сливки (100 г) и добавить пармезан.',
-  'Посолить (2 г) и поперчить (2 г), довести до вкуса.',
-  'Добавить отварные спагетти (100 г) и прогреть вместе 1 минуту.',
-  'Снять с огня, добавить желток (50 г) и перемешать.',
+  'Обжарить вместе до золотистого цвета лука.',
+  'Влить сливки (100 г).',
+  'Добавить немного чесночной пасты (5 г), посолить (2 г) и поперчить (2 г).',
+  'Переложить спагетти в соус и прогреть всё вместе.',
+  'Снять сковороду с огня. Только после этого добавить желток (50 г) и перемешать.',
   'Переложить пасту в контейнер.',
-  'Посыпать сверху жареным луком (bawang goreng, 5 г) и пармезаном.',
-  'Украсить веточкой свежего тимьяна (3 г).'
+  'Посыпать рубленой петрушкой, пармезаном и жареным луком (bawang goreng, 5 г).',
+  'Сверху положить веточку тимьяна.'
 ];
 
 const BASE_STEPS = [
-  'Heat aromatic oil (20 ml) in the pan.',
-  'Put the bacon (50 g) cut into 1 cm strips and the onion (40 g) cut into strips in the pan.',
-  'Fry them together over medium heat until caramelized.',
-  'Add garlic paste (5 g).',
-  'Pour in the cream (100 g) and add parmesan.',
-  'Season with salt (2 g) and pepper (2 g) to taste.',
-  'Add boiled spaghetti (100 g) and heat everything together for 1 minute.',
-  'Remove from the heat, add the egg yolk (50 g) and mix.',
-  'Put the pasta in the container.',
-  'Top with fried onion (bawang goreng, 5 g) and parmesan.',
-  'Decorate with a sprig of fresh thyme (3 g).'
+  'Heat the boiled spaghetti (100 g) in boiling water.',
+  'Heat the aromatic oil (20 ml) in the pan.',
+  'Put the bacon (50 g), cut into 1 cm strips, and the onion (40 g), cut into strips, into the pan.',
+  'Fry together until the onion is golden.',
+  'Pour in the cream (100 g).',
+  'Add a little garlic paste (5 g), salt (2 g) and pepper (2 g).',
+  'Transfer the spaghetti into the sauce and heat everything together.',
+  'Take the pan off the heat. Only then add the yolk (50 g) and stir.',
+  'Transfer the pasta into the container.',
+  'Sprinkle with chopped parsley, parmesan and fried onion (bawang goreng, 5 g).',
+  'Put a sprig of thyme on top.'
 ];
-const STEP_SRC = ['01','02','03','','05','','07','08','09','10','11'].map(n => n ? './photos/carbonara/' + n + '.jpg' : null);
+const STEP_SRC = ['','01','02','03','05','','07','','09','10','11'].map(n => n ? './photos/carbonara/' + n + '.jpg' : null);
 
 function defaults() {
   return {
@@ -325,7 +325,7 @@ function defaults() {
     hero: { photo: null, src: './photos/carbonara/final.png' },
     serve: { photo: null, src: './photos/carbonara/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Boiled Spaghetti (S/F)','100 g','100 g'],['Bacon','50 g','50 g'],['Onion','80 g','40 g'],['Cream','100 g','100 g'],['Egg yolk (1 Whole)','50 g','50 g'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Bawang goreng','5 g','5 g'],['Parmesan','5 g','5 g'],['Fresh thyme','3 g','3 g'],['TOTAL WEIGHT','422 g','382 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    prep: [['Boiled Spaghetti (S/F)','100 g','100 g'],['Bacon','50 g','50 g'],['Onion','80 g','40 g'],['Cream','100 g','100 g'],['Egg yolk (1 Whole)','50 g','50 g'],['Salt','2 g','2 g'],['Pepper','2 g','2 g'],['Aromatic oil','20 ml','20 ml'],['Garlic paste (S/F)','5 g','5 g'],['Bawang goreng','5 g','5 g'],['Parmesan','5 g','5 g'],['Parsley','10 g','5 g'],['Fresh thyme','2 g','2 g'],['TOTAL WEIGHT','431 g','386 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
     video: 'https://www.youtube.com/watch?v=aNW5mQHmb-M',
     portionDraft: false
