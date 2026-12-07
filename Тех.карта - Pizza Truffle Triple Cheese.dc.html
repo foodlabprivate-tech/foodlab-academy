@@ -292,11 +292,10 @@ const PREP_V = 2;
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
 const RU = [
   'Растянуть шар теста (350 г): давить пальцами от центра к краям, формируя круг.',
-  'Выложить в центр 100 г белого соуса для пиццы, сверяя по весам.',
-  'Распределить соус половником по кругу, оставляя край свободным.',
-  'Выложить на соус 60 г моцареллы и равномерно распределить.',
-  'Равномерно распределить поверх моцареллы 50 г тёртого чеддера.',
-  'Посыпать сверху оставшиеся 20 г моцареллы.',
+  'Набрать 100 г белого соуса для пиццы в стакан, сверяя по весам, и выложить в центр.',
+  'Распределить соус ложкой по кругу, оставляя край свободным.',
+  'Порвать ломтики чеддера (50 г) на кусочки и разложить по соусу.',
+  'Посыпать пиццу 80 г моцареллы, равномерно по всей поверхности.',
   'Переложить пиццу на лопату.',
   'Поставить пиццу в печь и выпекать две с половиной минуты (таймер на пицца печи): верх 390°, низ 320°.',
   'Достать пиццу лопатой из печи на доску.',
@@ -308,22 +307,21 @@ const RU = [
 ];
 
 const BASE_STEPS = [
-  'Stretch the dough ball (350 g): press with your fingers from the center to the sides, forming a circle.',
-  'Put 100 g of white pizza sauce in the center, checking on the scale.',
-  'Spread the sauce in a circle with the ladle, leaving the edge free.',
-  'Put 60 g of mozzarella on the sauce and distribute it evenly.',
-  'Spread 50 g of grated cheddar evenly over the mozzarella.',
-  'Sprinkle the remaining 20 g of mozzarella on top.',
+  'Stretch the dough ball (350 g): press with your fingers from the center to the edges, forming a circle.',
+  'Weigh 100 g of white pizza sauce in a cup on the scale and put it in the center.',
+  'Spread the sauce in a circle with the spoon, leaving the edge free.',
+  'Tear the cheddar slices (50 g) into pieces and spread them over the sauce.',
+  'Sprinkle 80 g of mozzarella evenly over the whole pizza.',
   'Transfer the pizza onto the peel.',
   'Place the pizza in the oven and bake for 2.5 minutes (pizza oven timer): top 390°, bottom 320°.',
-  'Take the pizza out of the oven with the peel onto the board.',
-  'Brush the crust edges with aromatic oil (5 ml).',
+  'Take the pizza out of the oven onto the board with the peel.',
+  'Brush the crust with aromatic oil (5 ml).',
   'Cut the pizza into 8 slices.',
-  'Put the pizza in the box.',
-  'Sprinkle all the parmesan (10 g) over the pizza.',
-  'Drizzle with truffle oil (2 g), measuring with the cap.'
+  'Put the pizza into the box.',
+  'Sprinkle the pizza with all the parmesan (10 g).',
+  'Drizzle with truffle oil (2 g), measuring with the bottle cap.'
 ];
-const STEP_SRC = [1,2,3,5,0,0,6,0,8,9,10,11,12,13].map(n => n ? './photos/pizza-truffle/' + String(n).padStart(2, '0') + '.png' : null);
+const STEP_SRC = BASE_STEPS.map((t, i) => i < 13 ? './photos/pizza-truffle/' + String(i + 1).padStart(2, '0') + '.jpg' : null);
 
 function defaults() {
   return {
