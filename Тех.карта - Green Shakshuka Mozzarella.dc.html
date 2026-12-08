@@ -283,25 +283,25 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 4;
+const PREP_V = 5;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
 
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
-const RU = ['добавить 250 гр полуфабриката шакшуки','добавить обжаренную зелень','добавить 3 яйца','пропарить 6 минут','проверить готовность','готово к подаче'];
+const RU = ['добавить 200 гр полуфабриката шакшуки','добавить обжаренную зелень','добавить 3 яйца','пропарить 6 минут','проверить готовность','готово к подаче'];
 
-const BASE_STEPS = ['add 250 gr Shak-shuka semifinished','add fried greens','add 3 eggs','steam 6 minutes','check for readiness','ready for serving'];
+const BASE_STEPS = ['add 200 gr Shak-shuka semifinished','add fried greens','add 3 eggs','steam 6 minutes','check for readiness','ready for serving'];
 
 function defaults() {
   return {
     steps: BASE_STEPS.map((text, i) => ({ slotId: 'grmz-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: null })),
     hero: { photo: null, src: null },
     serve: { photo: null, src: null },
-    portion: [['Eggs','3 pcs'],['Sauce shak-shuka','250 g'],['Spinach','72 g'],['Mozzarella','60 g'],['Toast bread','1 slice']].map(r => ({ name: r[0], qty: r[1] })),
+    portion: [['Eggs','3 pcs'],['Sauce shak-shuka','200 g'],['Spinach','72 g'],['Mozzarella','60 g'],['Toast bread','1 slice']].map(r => ({ name: r[0], qty: r[1] })),
     prep: [['Eggs','3 pcs','3 pcs'],['Spinach','72 g','50 g (30%)'],['Mozzarella','60 g','60 g'],['Sunflower oil','10 ml','10 ml'],['Toast bread','1 slice','1 slice 65 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
-    prepNote: 'Состав по тех.карте академии. В таблице состава нет строки соуса шакшука, хотя в шаге 1 он есть — 250 гр. Состав соуса — в таблице ниже.',
+    prepNote: 'Состав по тех.карте академии. В таблице состава нет строки соуса шакшука, хотя в шаге 1 он есть — 200 гр. Состав соуса — в таблице ниже.',
     video: 'https://youtu.be/RDb-X8xWHpA',
     portionDraft: false
   };

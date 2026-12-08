@@ -62,7 +62,7 @@ const Q = [
     o: ['start with bacon and sausage', 'need to add baby potato', 'need to add little bit salt', 'need to add onion', 'need to add all mix bell peppers'], s: [4,2,0,3,1] },
 
   { k: 'one', c: 'shak', t: 'Сколько Sauce sha-shuka идёт в фольгированную форму?',
-    o: ['150 g', '200 g', '250 g', '300 g'], a: [2] },
+    o: ['150 g', '200 g', '250 g', '300 g'], a: [1] },
 
   { k: 'one', c: 'shak', t: 'Сколько минут пропаривается Shakshuka Eggs?',
     o: ['3 минуты', '6 минут', '9 минут', '12 минут'], a: [1] },

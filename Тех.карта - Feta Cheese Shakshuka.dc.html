@@ -283,24 +283,24 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 5;
+const PREP_V = 6;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
 
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
-const RU = ['подготовить фольгированную форму для шакшуки','добавить шакшуку 250 грамм','добавить 3 яйца','добавить сыр фета 55 гр','пропарить 6–7 минут','готово'];
+const RU = ['подготовить фольгированную форму для шакшуки','добавить шакшуку 200 грамм','добавить 3 яйца','добавить сыр фета 55 гр','пропарить 6–7 минут','готово'];
 
-const BASE_STEPS = ['prepare a foil mould for Shak-shuka','add Shak-shuka 250 gram','add 3 eggs','add feta cheese 55 gr','need to steam 6-7 minutes','ready'];
+const BASE_STEPS = ['prepare a foil mould for Shak-shuka','add Shak-shuka 200 gram','add 3 eggs','add feta cheese 55 gr','need to steam 6-7 minutes','ready'];
 
 function defaults() {
   return {
     steps: BASE_STEPS.map((text, i) => ({ slotId: 'feta-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: null })),
     hero: { photo: null, src: null },
     serve: { photo: null, src: null },
-    portion: [['Eggs','3 pcs'],['Soce shak-shuka','250 g'],['Feta cheese','60 g'],['Toast bread','1 slice']].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Feta cheese','60 g','60 g'],['Eggs','3 pcs','3 pcs'],['Soce shak-shuka','250 g','250 g'],['Toast bread','1 slice','1 slice 65 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    portion: [['Eggs','3 pcs'],['Soce shak-shuka','200 g'],['Feta cheese','60 g'],['Toast bread','1 slice']].map(r => ({ name: r[0], qty: r[1] })),
+    prep: [['Feta cheese','60 g','60 g'],['Eggs','3 pcs','3 pcs'],['Soce shak-shuka','200 g','200 g'],['Toast bread','1 slice','1 slice 65 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Состав по тех.карте академии. Состав соуса — в таблице ниже.',
     video: 'https://youtu.be/VQFNtd826qg',
     portionDraft: false
