@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 2;
+const PREP_V = 3;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -300,7 +300,7 @@ function defaults() {
     hero: { photo: null, src: null },
     serve: { photo: null, src: null },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Indonesso Capsules','1 (30 ml)','1 (30 ml)'],['Hot Milk','170 ml','170 ml'],['Coffee cup','1 pcs','1 pcs']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    prep: [['Indonesso Capsules','2 (60 ml)','2 (60 ml)'],['Hot Milk','170 ml','170 ml'],['Coffee cup','1 pcs','1 pcs']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Выход 220 ml. Себестоимость 19 820 IDR, цена 79 280 IDR.',
     video: '',
     portionDraft: false

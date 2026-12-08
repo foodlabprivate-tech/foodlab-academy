@@ -11,7 +11,6 @@ const CARD = {
   shak: ['Shakshuka Eggs', 'Тех.карта - Shakshuka Eggs.dc.html', 'bf'],
   avsa: ['Avocado Toast Salmon', 'Тех.карта - Avocado Toast Salmon.dc.html', 'bf'],
   grsc: ['Greek Scramble', 'Тех.карта - Greek Scramble.dc.html', 'bf'],
-  yggr: ['Yogurt Granola', 'Тех.карта - Yogurt Granola.dc.html', 'bf'],
   pmarg: ['Pizza Margherita', 'Тех.карта - Pizza Margherita.dc.html', 'pizza'],
   ppep: ['Pizza Pepperoni', 'Тех.карта - Pizza Pepperoni.dc.html', 'pizza'],
   pham: ['Pizza Ham Mushroom', 'Тех.карта - Pizza Ham Mushroom.dc.html', 'pizza'],
@@ -85,9 +84,6 @@ const Q = [
 
   { k: 'one', c: 'keto', t: 'Авокадо в Keto Breakfast — брутто и нетто?',
     o: ['240 g / 240 g', '240 g / 120 g (50%)', '120 g / 60 g (50%)', '240 g / 180 g (25%)'], a: [1] },
-
-  { k: 'order', c: 'yggr', t: 'Собери Yogurt Granola',
-    o: ['put greek yogurt 200 gr', 'add granola choklat 40 gr', 'slice mango 30 gr', 'pour honey 40 gr'], s: [2,0,3,1] },
 
   { k: 'one', c: 'rules', t: 'Что делают с беконом, панкейками и хашбрауном после обжарки?',
     o: ['Полить маслом сверху', 'Обсушить от масла салфетками', 'Убрать в холодильник', 'Оставить на сковороде до подачи'], a: [1] },
@@ -178,7 +174,7 @@ const Q = [
 
   // ── Кофе ───────────────────────────────────────────────────────────────
   { k: 'one', c: 'clat', t: 'Сколько капсул Indonesso в Latte?',
-    o: ['1 (30 ml)', '2 (60 ml)', '3 (90 ml)', '2 (30 ml)'], a: [1] },
+    o: ['1 (30 ml)', '2 (60 ml)', '3 (90 ml)', '2 (30 ml)'], a: [0] },
 
   { k: 'one', c: 'ccap', t: 'Сколько капсул Indonesso в Cappuccino?',
     o: ['1 (30 ml)', '2 (60 ml)', '1 (60 ml)', '3 (90 ml)'], a: [0] },
@@ -198,8 +194,8 @@ const Q = [
   { k: 'one', c: 'camer', t: 'Какой выход у Americano по карте?',
     o: ['190 ml', '200 ml', '220 ml', '250 ml'], a: [2] },
 
-  { k: 'one', c: 'clat', t: 'Чем Latte отличается от Cappuccino по составу карт?',
-    o: ['Молока больше на 50 ml', 'Две капсулы вместо одной', 'Другая чашка', 'Ничем'], a: [1] },
+  { k: 'one', c: 'cflat', t: 'Сколько капсул Indonesso во Flat White?',
+    o: ['1 (30 ml)', '2 (60 ml)', '3 (90 ml)', '2 (30 ml)'], a: [1] },
 
   { k: 'many', c: 'cesp', t: 'Что входит в Espresso по карте?', h: 'Верных ответов несколько',
     o: ['Indonesso Capsules 1 (30 ml)', 'Espresso cup 1 pcs', 'Hot Milk 200 ml', 'Hot Water 190 ml', 'Coffee cup 1 pcs'], a: [0,1] },
