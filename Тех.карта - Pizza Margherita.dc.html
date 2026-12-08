@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 2;
+const PREP_V = 4;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -291,9 +291,11 @@ const PREP_V = 2;
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
 const RU = [
-  'Растянуть шар теста (350 г): давить пальцами от центра к краям, формируя круг.',
-  'Выложить в центр 100 г томатного соуса, сверяя по весам.',
-  'Распределить соус половником по кругу, оставляя край свободным.',
+  'Присыпать шары теста в контейнере мукой через сито.',
+  'Выложить шар теста (350 г) на стол, присыпанный мукой, и присыпать мукой сверху.',
+  'Растянуть тесто: давить пальцами от центра к краям, формируя круг.',
+  'Растягивать круг руками, пока основа не станет нужного размера, оставляя борт.',
+  'Выложить в центр 100 г томатного соуса, сверяя по весам, и распределить половником по кругу, оставляя край свободным.',
   'Выложить на соус 80 г моцареллы.',
   'Равномерно распределить сыр по всей поверхности.',
   'Переложить пиццу на лопату.',
@@ -301,16 +303,18 @@ const RU = [
   'Достать пиццу лопатой из печи и переложить в коробку.',
   'Нарезать пиццу на 8 кусков.',
   'Смазать кистью борта ароматическим маслом (5 мл).',
-  'Выложить листья базилика.',
-  'Посыпать пармезаном.',
   'Посыпать пиццу сверху орегано (5 г).',
+  'Выложить листья базилика (5 г).',
+  'Посыпать пармезаном (10 г).',
   'Полить пиццу сверху оливковым маслом (5 мл).'
 ];
 
 const BASE_STEPS = [
-  'Stretch the dough ball (350 g): press with your fingers from the center to the sides, forming a circle.',
-  'Put 100 g of tomato pizza sauce in the center, checking on the scale.',
-  'Spread the sauce in a circle with the ladle, leaving the edge free.',
+  'Dust the dough balls in the container with flour through a sieve.',
+  'Put a dough ball (350 g) on the floured table and dust it with flour on top.',
+  'Stretch the dough: press with your fingers from the center to the edges, forming a circle.',
+  'Keep stretching the circle with your hands until the base is the right size, leaving a rim.',
+  'Put 100 g of tomato pizza sauce in the center, checking on the scale, and spread it in a circle with the ladle, leaving the edge free.',
   'Put 80 g of mozzarella on the sauce.',
   'Distribute the cheese evenly over the whole surface.',
   'Transfer the pizza onto the peel.',
@@ -318,20 +322,20 @@ const BASE_STEPS = [
   'Take the pizza out of the oven with the peel and put it in the box.',
   'Cut the pizza into 8 slices.',
   'Brush the crust edges with aromatic oil (5 ml).',
-  'Lay out the basil leaves.',
-  'Sprinkle with parmesan.',
   'Sprinkle oregano (5 g) on top of the pizza.',
+  'Lay out the basil leaves (5 g).',
+  'Sprinkle with parmesan (10 g).',
   'Drizzle olive oil (5 ml) on top of the pizza.'
 ];
-const STEP_SRC = [1,2,3,4,5,6,7,8,9,0,10,11,0,12].map(n => n ? './photos/pizza-margherita/' + String(n).padStart(2, '0') + '.png' : null);
+const STEP_SRC = ['01','02','03','04','05','06','07','08','09','','11','12','13','14','15','16'].map(n => n ? './photos/pizza-margherita/' + n + '.jpg' : null);
 
 function defaults() {
   return {
     steps: BASE_STEPS.map((text, i) => ({ slotId: 'pm-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: STEP_SRC[i] || null })),
     hero: { photo: null, src: './photos/pizza-margherita/12.png' },
-    serve: { photo: null, src: null },
+    serve: { photo: null, src: './photos/pizza-margherita/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Pizza Dough (S/F)','350 g','350 g'],['Tomato Pizza sauce (S/F)','100 g','100 g'],['Mozzarella','80 g','80 g'],['Oregano','5 g','5 g'],['Basil','10 g','5 g'],['Olive oil','5 ml','5 ml'],['Aromatic oil (S/F)','5 ml','5 ml'],['Parmesan','5 g','10 g'],['TOTAL WEIGHT','560 g','560 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    prep: [['Pizza Dough (S/F)','350 g','350 g'],['Tomato Pizza sauce (S/F)','100 g','100 g'],['Mozzarella','80 g','80 g'],['Oregano','5 g','5 g'],['Basil','10 g','5 g'],['Olive oil','5 ml','5 ml'],['Aromatic oil (S/F)','5 ml','5 ml'],['Parmesan','10 g','10 g'],['TOTAL WEIGHT','565 g','560 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
     video: 'https://youtu.be/ivc_-9ZBuoQ',
     portionDraft: false
@@ -431,6 +435,7 @@ class Component extends DCLogic {
       if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
       if (!saved.video && d.video) saved.video = d.video;
       if (!saved.hero || !saved.hero.photo) saved.hero = d.hero;
+      if (!saved.serve || !saved.serve.photo) saved.serve = d.serve;
       this.setState(saved);
     } catch (e) {}
   }
@@ -453,6 +458,7 @@ class Component extends DCLogic {
           if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
           if (!saved.video && d.video) saved.video = d.video;
       if (!saved.hero || !saved.hero.photo) saved.hero = d.hero;
+      if (!saved.serve || !saved.serve.photo) saved.serve = d.serve;
           this.setState(saved);
         }
       }
