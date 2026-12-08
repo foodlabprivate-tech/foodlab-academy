@@ -89,12 +89,12 @@ h2{font:800 20px "Nunito",sans-serif;margin:28px 0 4px}
     if (!u) return '';
     if (u.role === 'admin' || u.position === 'Управляющий') return 'admin';
     var p = u.position || '';
-    if (p === 'Шеф-повар') return 'chef';
-    if (p === 'Су-шеф' || u.role === 'sous') return 'sous';
+    if (p === 'Шеф-повар' || p === 'Руководитель производства' || p === 'Тренер-аудитор') return 'chef';
+    if (p === 'Су-шеф' || p === 'Старший смены' || u.role === 'sous') return 'sous';
     if (p === 'Закупщик') return 'buyer';
     if (p === 'HR-менеджер') return 'hr';
     if (p === 'Помощник управляющего' || p === 'Менеджер' || p === 'Менеджер по автоматизации') return 'assistant';
-    if (p === 'Кассир' || p === 'Официант') return 'staff';
+    if (p === 'Кассир' || p === 'Официант' || p === 'Сборщик') return 'staff';
     return 'cook';
   }
   // Кто работает сразу на всех точках — видит группы всех локаций

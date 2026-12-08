@@ -51,7 +51,7 @@ h2{font:700 13px/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transf
   document.documentElement.lang = lang;
   var u = null;
   try { u = JSON.parse(localStorage.getItem('foodlab-session') || 'null'); } catch (e) {}
-  var lead = !!u && (u.role === 'admin' || u.role === 'sous' || ['Шеф-повар', 'Су-шеф', 'HR-менеджер'].indexOf(u.position) >= 0);
+  var lead = !!u && (u.role === 'admin' || u.role === 'sous' || ['Шеф-повар', 'Су-шеф', 'HR-менеджер', 'Старший смены', 'Тренер-аудитор', 'Руководитель производства'].indexOf(u.position) >= 0);
 
   var UI = {
     ru: { title: 'Должностные папки', back: '← Академия', lead: 'Сначала изучите Папку сотрудника, потом папку своей должности. Папки открываются на языке, выбранном в Академии.',
@@ -66,6 +66,10 @@ h2{font:700 13px/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transf
       ru: ['Папка сотрудника', 'Общее для всех: компания, оргсхема, оплата, форма, правила, обучение, карьера.'],
       en: ['Employee folder', 'Common to everyone: the company, org board, pay, uniform, rules, training, career.'],
       id: ['Map karyawan', 'Berlaku untuk semua: perusahaan, bagan organisasi, gaji, seragam, aturan, pelatihan, karier.'] },
+    { href: 'Папки ролей кухни.html', code: 'НОВОЕ', lvl: 'all',
+      ru: ['Папки ролей кухни', 'Новая модель кухни: старший смены, повар станции, сборщик, стюард, тренер-аудитор, руководитель производства.'],
+      en: ['Kitchen role folders', 'The new kitchen model: Shift Leader, Station Cook, Packer, Steward, Trainer-Auditor, Production Manager.'],
+      id: ['Map peran dapur', 'Model dapur baru: Shift Leader, Station Cook, Packer, Steward, Trainer-Auditor, Production Manager.'] },
     { href: 'Папка Cook.html', code: 'COOK', lvl: 'all',
       ru: ['Папка Cook', 'Пост повара: ЦКП, главная статистика, обучение, стандарты смены, ночная смена, рост.'],
       en: ['Cook folder', 'The cook post: product, main statistic, training, shift standards, night shift, growth.'],

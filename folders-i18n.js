@@ -27,7 +27,7 @@
           login: 'Silakan masuk ke Akademi terlebih dahulu.', toAcademy: '← Ke Akademi',
           partial: 'Terjemahan otomatis dari bahasa Rusia. Jika ada yang kurang jelas, yang berlaku adalah naskah asli berbahasa Rusia.' }
   };
-  var LEAD_POS = ['Шеф-повар', 'Су-шеф', 'HR-менеджер'];
+  var LEAD_POS = ['Шеф-повар', 'Су-шеф', 'HR-менеджер', 'Старший смены', 'Тренер-аудитор', 'Руководитель производства'];
 
   function session() {
     try { return JSON.parse(localStorage.getItem('foodlab-session') || 'null'); } catch (e) { return null; }
