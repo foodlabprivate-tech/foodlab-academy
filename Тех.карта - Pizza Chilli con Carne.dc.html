@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 4;
+const PREP_V = 5;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -291,49 +291,53 @@ const PREP_V = 4;
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
 const RU = [
-  'Растянуть шар теста (350 г): давить пальцами от центра к краям, формируя круг.',
-  'Выложить в центр 100 г томатного соуса для пиццы, сверяя по весам.',
-  'Распределить соус половником по кругу, оставляя край свободным.',
+  'Присыпать шары теста в контейнере мукой через сито.',
+  'Присыпать стол мукой и выложить шар теста (350 г).',
+  'Растянуть тесто: давить пальцами от центра к краям, затем растянуть в руках до нужного размера.',
+  'Выложить круглую основу на стол.',
+  'Выложить 100 г томатного соуса для пиццы, сверяя по весам, и распределить половником по кругу, оставляя край свободным.',
   'Выложить на соус 60 г моцареллы и равномерно распределить.',
-  'Равномерно распределить поверх моцареллы 150 г соуса болоньезе.',
+  'Выложить ложкой 150 г соуса болоньезе.',
+  'Выложить 15 г перца чили.',
+  'Равномерно распределить начинку ложкой по всей пицце.',
+  'Разложить ложкой 50 г томатной сальсы.',
   'Посыпать сверху начинки оставшиеся 20 г моцареллы.',
   'Переложить пиццу на лопату.',
   'Поставить пиццу в печь и выпекать две с половиной минуты (таймер на пицца печи): верх 390°, низ 320°.',
-  'Достать пиццу лопатой из печи на доску.',
-  'Нарезать пиццу на 8 кусков.',
+  'Достать пиццу лопатой из печи на доску и нарезать на 8 кусков.',
   'Переложить пиццу в коробку.',
   'Смазать кистью борта ароматическим маслом (5 мл).',
-  'Разложить сверху на пиццу 50 г томатной сальсы.',
-  'Разложить сверху на пиццу 15 г свежего перца чили кольцами.',
-  'Посыпать пармезаном (5 г).',
-  'Выложить листья базилика.'
+  'Выложить листья базилика (5 г).',
+  'Посыпать пармезаном (5 г).'
 ];
 
 const BASE_STEPS = [
-  'Stretch the dough ball (350 g): press with your fingers from the center to the sides, forming a circle.',
-  'Put 100 g of tomato pizza sauce in the center, checking on the scale.',
-  'Spread the sauce in a circle with the ladle, leaving the edge free.',
-  'Put 60 g of mozzarella on the sauce and distribute it evenly.',
-  'Spread 150 g of bolognese sauce evenly over the mozzarella.',
-  'Sprinkle the remaining 20 g of mozzarella on top of the filling.',
+  'Dust the dough balls in the container with flour through a sieve.',
+  'Dust the table with flour and put a dough ball (350 g) on it.',
+  'Stretch the dough: press with your fingers from the center to the edges, then stretch it in your hands to the right size.',
+  'Put the round base on the table.',
+  'Put 100 g of tomato pizza sauce, checking on the scale, and spread it in a circle with the ladle, leaving the edge free.',
+  'Put 60 g of mozzarella on the sauce and spread it evenly.',
+  'Spoon 150 g of bolognese sauce on top.',
+  'Lay out 15 g of chilli pepper.',
+  'Spread the topping evenly over the whole pizza with the spoon.',
+  'Spoon 50 g of tomato salsa on top.',
+  'Sprinkle the remaining 20 g of mozzarella on top.',
   'Transfer the pizza onto the peel.',
   'Place the pizza in the oven and bake for 2.5 minutes (pizza oven timer): top 390°, bottom 320°.',
-  'Take the pizza out of the oven with the peel onto the board.',
-  'Cut the pizza into 8 slices.',
-  'Put the pizza in the box.',
+  'Take the pizza out of the oven onto the board with the peel and cut it into 8 slices.',
+  'Put the pizza into the box.',
   'Brush the crust edges with aromatic oil (5 ml).',
-  'Spoon 50 g of tomato salsa on top of the pizza.',
-  'Lay out 15 g of fresh chilli rings on top of the pizza.',
-  'Sprinkle with parmesan (5 g).',
-  'Lay out the basil leaves.'
+  'Lay out the basil leaves (5 g).',
+  'Sprinkle with parmesan (5 g).'
 ];
-const STEP_SRC = [1,0,3,4,7,6,9,10,11,12,13,0,0,0,15,16].map(n => n ? './photos/pizza-chilli/' + String(n).padStart(2, '0') + '.png' : null);
+const STEP_SRC = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','','c16',''].map(n => n ? './photos/pizza-chilli/' + n + '.jpg' : null);
 
 function defaults() {
   return {
     steps: BASE_STEPS.map((text, i) => ({ slotId: 'pccc-s'.replace('-s','-s') + (i + 1), text, ru: RU[i] || '', photo: null, src: STEP_SRC[i] || null })),
     hero: { photo: null, src: './photos/pizza-chilli/16.png' },
-    serve: { photo: null, src: null },
+    serve: { photo: null, src: './photos/pizza-chilli/serve.jpg' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
     prep: [['Pizza Dough (S/F)','350 g','350 g'],['Tomato Pizza sauce (S/F)','100 g','100 g'],['Mozzarella','80 g','80 g'],['Bolognese sauce (S/F)','150 g','150 g'],['Chilli pepper','40 g','15 g'],['Tomato salsa (S/F)','50 g','50 g'],['Aromatic oil (S/F)','5 ml','5 ml'],['Parmesan','5 g','5 g'],['Basil','10 g','5 g'],['TOTAL WEIGHT','780 g','755 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
@@ -435,6 +439,7 @@ class Component extends DCLogic {
       if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
       if (!saved.video && d.video) saved.video = d.video;
       if (!saved.hero || !saved.hero.photo) saved.hero = d.hero;
+      if (!saved.serve || !saved.serve.photo) saved.serve = d.serve;
       this.setState(saved);
     } catch (e) {}
   }
@@ -457,6 +462,7 @@ class Component extends DCLogic {
           if (saved.v !== PREP_V) { saved.prep = d.prep; saved.prepNote = d.prepNote; saved.portion = d.portion; saved.portionDraft = d.portionDraft; saved.v = PREP_V; }
           if (!saved.video && d.video) saved.video = d.video;
       if (!saved.hero || !saved.hero.photo) saved.hero = d.hero;
+      if (!saved.serve || !saved.serve.photo) saved.serve = d.serve;
           this.setState(saved);
         }
       }
