@@ -832,9 +832,9 @@ class Component extends DCLogic {
         imgRef: this.imgRef(urlOf(st)),
         ru: st.ru || '',
         showRu: s.ruOn && !!st.ru && !ruMain,
-        active: cur === i,
-        outline: cur === i ? '#2C6BE6' : 'rgba(15,31,61,0.08)',
-        slotHint: cur === i ? 'жмите фото ↑' : 'фото шага',
+        active: ed && cur === i,
+        outline: ed && cur === i ? '#2C6BE6' : 'rgba(15,31,61,0.08)',
+        slotHint: ed && cur === i ? 'жмите фото ↑' : 'фото шага',
         click: () => this.slotClick(i)
       })),
       addStep: () => this.save({ steps: s.steps.concat({ slotId: 'fin-x' + Date.now(), text: '', photo: null, src: null }) })

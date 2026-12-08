@@ -290,9 +290,9 @@ const PREP_V = 7;
 
 
 // Рабочий перевод шагов — только подсказка для сверки, в карту не идёт
-const RU = ['обжарить куриную грудку 110 гр до готовности','нарезать айсберг и романо по 40 гр','выложить салат и черри (половинками) 50 гр в миску','добавить соус «Dressing for caesar» 55 гр','перемешать салат с соусом','нарезать готовую куриную грудку','выложить курицу на салат','посыпать пармезаном 30 гр','добавить сухарики (багет) 20 гр','готово'];
+const RU = ['обжарить куриную грудку 110 гр до готовности','нарезать айсберг и романо по 40 гр','нарезать черри половинками 50 гр','выложить салат и черри в миску','добавить соус «Dressing for caesar» 55 гр','перемешать салат с соусом','нарезать готовую куриную грудку','выложить курицу на салат','посыпать пармезаном 30 гр','нарезать багет ломтиками и подсушить на гриле','добавить сухарики (багет) 20 гр','готово'];
 
-const BASE_STEPS = ['grill chicken breast 110 gr until ready','slice iceberg lettuce and romano 40 gr each','put lettuce and cherry tomatoes (halves) 50 gr to the bowl','add “dressing for caesar” 55 gr','mix lettuce with dressing','slice grilled chicken','put chicken on top of salad','add grated parmesan 30 gr','add bread crumbs (baguette) 20 gr','ready'];
+const BASE_STEPS = ['grill chicken breast 110 gr until ready','slice iceberg lettuce and romano 40 gr each','cut cherry tomatoes in halves 50 gr','put lettuce and cherry tomatoes to the bowl','add “dressing for caesar” 55 gr','mix lettuce with dressing','slice grilled chicken','put chicken on top of salad','add grated parmesan 30 gr','slice the baguette and toast it on the grill','add bread crumbs (baguette) 20 gr','ready'];
 
 function defaults() {
   return {
@@ -800,9 +800,9 @@ class Component extends DCLogic {
         imgRef: this.imgRef(urlOf(st)),
         ru: st.ru || '',
         showRu: s.ruOn && !!st.ru && !ruMain,
-        active: cur === i,
-        outline: cur === i ? '#2C6BE6' : 'rgba(15,31,61,0.08)',
-        slotHint: cur === i ? 'жмите фото ↑' : 'фото шага',
+        active: ed && cur === i,
+        outline: ed && cur === i ? '#2C6BE6' : 'rgba(15,31,61,0.08)',
+        slotHint: ed && cur === i ? 'жмите фото ↑' : 'фото шага',
         click: () => this.slotClick(i)
       })),
       addStep: () => this.save({ steps: s.steps.concat({ slotId: 'fin-x' + Date.now(), text: '', photo: null, src: null }) })
