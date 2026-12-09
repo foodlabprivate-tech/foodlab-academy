@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 3;
+const PREP_V = 4;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -303,6 +303,7 @@ const RU = [
   'Переложить пиццу в коробку.',
   'Полить пиццу трюфельным маслом (2 г), отмеряя крышкой.',
   'Смазать кистью борта ароматическим маслом (5 мл).',
+  'Полить серединку пиццы оливковым маслом (5 мл).',
   'Посыпать пармезаном (10 г).'
 ];
 
@@ -319,9 +320,10 @@ const BASE_STEPS = [
   'Put the pizza into the box.',
   'Drizzle the pizza with truffle oil (2 g), measuring with the bottle cap.',
   'Brush the crust with aromatic oil (5 ml).',
+  'Drizzle olive oil (5 ml) over the middle of the pizza.',
   'Sprinkle with parmesan (10 g).'
 ];
-const STEP_SRC = ['01','02','03','','','06','07','08','10','11','13','09','12'].map(n => n ? './photos/pizza-truffle/' + n + '.jpg' : null);
+const STEP_SRC = ['01','02','03','','','06','07','08','10','11','13','09','','12'].map(n => n ? './photos/pizza-truffle/' + n + '.jpg' : null);
 
 function defaults() {
   return {
@@ -329,7 +331,7 @@ function defaults() {
     hero: { photo: null, src: './photos/pizza-truffle/final.png' },
     serve: { photo: null, src: './photos/pizza-truffle/final.png' },
     portion: [].map(r => ({ name: r[0], qty: r[1] })),
-    prep: [['Pizza Dough (S/F)','350 g','350 g'],['White Pizza sauce (S/F)','100 g','100 g'],['Mozzarella','80 g','80 g'],['Cheddar','50 g','50 g'],['Truffle Oil','2 g','2 g'],['Olive oil','5 ml','5 ml'],['Parmesan','10 g','10 g'],['TOTAL WEIGHT','597 g','597 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
+    prep: [['Pizza Dough (S/F)','350 g','350 g'],['White Pizza sauce (S/F)','100 g','100 g'],['Mozzarella','80 g','80 g'],['Cheddar','50 g','50 g'],['Truffle Oil','2 g','2 g'],['Aromatic oil (S/F)','5 ml','5 ml'],['Olive oil','5 ml','5 ml'],['Parmesan','10 g','10 g'],['TOTAL WEIGHT','602 g','602 g']].map(r => ({ name: r[0], gross: r[1], net: r[2] })),
     prepNote: 'Recipe No. 03/11/2025 · weights in grams / ml',
     video: 'https://youtu.be/irsAUWHuxCc',
     portionDraft: false
