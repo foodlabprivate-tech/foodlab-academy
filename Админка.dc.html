@@ -205,6 +205,31 @@
           </sc-if>
           <div style="flex: 1; min-width: 140px; font-size: 12px; color: #7C8BA6; line-height: 1.45;">{{ formHint }}</div>
         </div>
+        <sc-if value="{{ showPrivate }}" hint-placeholder-val="{{ false }}">
+        <div style="border-top: 1px dashed rgba(15,31,61,0.16); padding-top: 12px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+            <div style="font-size: 13.5px; font-weight: 700;">🔒 Личные данные</div>
+            <div style="font-size: 11.5px; color: #7C8BA6;">видят только администраторы и HR · хранятся в закрытой таблице</div>
+          </div>
+          <sc-if value="{{ pvReady }}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;">
+            <sc-for list="{{ pvFields }}" as="p" hint-placeholder-count="6">
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: #93A0B5;">{{ p.label }}</label>
+                <input value="{{ p.value }}" onInput="{{ p.onInput }}" placeholder="{{ p.ph }}" style="min-height: 44px; padding: 0 13px; border: 1.5px solid rgba(15,31,61,0.14); border-radius: 11px; background: #FBFCFE; font-size: 14px; outline: none;" style-focus="border-color: #2C6BE6;" />
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; gap: 9px; flex-wrap: wrap; align-items: center;">
+            <button onClick="{{ savePrivate }}" style="min-height: 42px; padding: 0 16px; border: 0; border-radius: 11px; background: #0F1F3D; color: #FFFFFF; font-size: 13.5px; font-weight: 700; cursor: pointer;">Сохранить личные данные</button>
+            <sc-if value="{{ pvHasBank }}" hint-placeholder-val="{{ false }}">
+              <a href="{{ pvBank }}" target="_blank" rel="noopener" style="font-size: 13px; color: #2C6BE6; font-weight: 600;">Открыть файл с банковскими данными ↗</a>
+            </sc-if>
+          </div>
+          </sc-if>
+          <div style="font-size: 12px; color: #7C8BA6; line-height: 1.45;">{{ pvNote }}</div>
+        </div>
+        </sc-if>
       </div>
 
       <div style="background: #FFFFFF; border: 1px solid rgba(15,31,61,0.1); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
@@ -555,6 +580,33 @@ class Component extends DCLogic {
   }
 
   // HR-менеджер: не админ, но ведёт сотрудников и видит прогресс обучения
+  async loadPrivate(userId) {
+    this.setState({ pvFor: userId, pv: {}, pvReady: false, pvNote: 'Загружаю…' });
+    let r;
+    try { r = await this.db.privateList(); } catch (e) { r = { error: String(e.message || e) }; }
+    if (this.state.pvFor !== userId) return;
+    if (r.error) {
+      const note = r.error === 'session'
+        ? 'Чтобы открыть личные данные, выйдите из сайта и войдите заново. Если не помогло — в базе ещё не выполнен шаг 1 защиты (supabase-secure-1.sql).'
+        : (/fl_private|function|404|PGRST/.test(r.error) ? 'В базе ещё не выполнен шаг 1 защиты (supabase-secure-1.sql).' : r.error);
+      this.setState({ pvNote: note, pvReady: false });
+      return;
+    }
+    const row = (r.rows || []).find(x => x.user_id === userId) || {};
+    const upd = row.updated_at ? 'Изменено ' + new Date(row.updated_at).toLocaleString('ru-RU') + (row.updated_by ? ' · ' + row.updated_by : '') : 'Данных пока нет';
+    this.setState({ pv: row, pvReady: true, pvNote: upd });
+  }
+
+  async savePrivate() {
+    const s = this.state;
+    if (!s.pvFor) return;
+    this.setState({ pvNote: 'Сохраняю…' });
+    let r;
+    try { r = await this.db.privateSave(s.pvFor, s.pv || {}); } catch (e) { r = { error: String(e.message || e) }; }
+    if (r && r.ok) { await this.loadPrivate(s.pvFor); this.setState({ pvNote: 'Сохранено ✓' }); }
+    else this.setState({ pvNote: r && r.error === 'session' ? 'Сессия устарела: выйдите и войдите заново.' : 'Не сохранилось: ' + ((r && r.error) || 'ошибка') });
+  }
+
   isHrOnly(u) {
     return !!u && u.role !== 'admin' && u.position === 'HR-менеджер';
   }
@@ -1079,6 +1131,14 @@ class Component extends DCLogic {
         shownText: 'показано ' + shown.length + ' из ' + s.users.length,
         canSetRole: !hrOnly,
         formTitle: s.fId ? 'Изменить сотрудника: ' + s.fName : 'Новый сотрудник',
+        showPrivate: !!s.fId && s.pvFor === s.fId,
+        pvReady: !!s.pvReady,
+        pvNote: s.pvNote || '',
+        pvBank: (s.pv && s.pv.bank_link) || '',
+        pvHasBank: !!(s.pv && /^https?:\/\//.test(s.pv.bank_link || '')),
+        pvFields: [['nik','KTP / NIK',''],['kk','KK (Kartu Keluarga)',''],['npwp','NPWP',''],['bpjs_kes','BPJS Kesehatan',''],['bpjs_tk','BPJS Ketenagakerjaan',''],['phone','Телефон','+62…'],['address','Адрес',''],['emergency_name','Контакт на случай ЧП',''],['emergency_phone','Телефон контакта ЧП','+62…'],['birth_date','Дата рождения','ДД.ММ.ГГГГ'],['hire_date','Дата приёма','ДД.ММ.ГГГГ'],['contract_until','Договор до','ДД.ММ.ГГГГ'],['bank_link','Ссылка на Excel с банком','https://…'],['note','Заметка HR','']].map(f => ({ label: f[1], ph: f[2], value: (s.pv && s.pv[f[0]]) || '',
+          onInput: e => { const v = e.target.value; this.setState(st => ({ pv: Object.assign({}, st.pv, { [f[0]]: v }) })); } })),
+        savePrivate: () => this.savePrivate(),
         formBorder: s.fId ? '#2C6BE6' : 'rgba(15,31,61,0.1)',
         fActive: s.fActive || '1',
         setFActive: e => this.setState({ fActive: e.target.value }),
@@ -1098,7 +1158,7 @@ class Component extends DCLogic {
         saveLabel: s.fId ? 'Сохранить' : 'Добавить сотрудника',
         formHint: s.saveNote || (hrOnly ? 'Новые сотрудники получают роль «Сотрудник». Роли и учётные записи руководителей меняет администратор. ' : '') + 'Оставьте пароль пустым — система выдаст код приглашения, и сотрудник задаст пароль сам. Пароли хранятся хэшем.',
         saveUser: () => this.submitUser(),
-        cancelEdit: () => this.setState({ fId: '', fName: '', fLogin: '', fPass: '', fPosition: '', fLocation: '', fActive: '1', saveNote: '' }),
+        cancelEdit: () => this.setState({ fId: '', fName: '', fLogin: '', fPass: '', fPosition: '', fLocation: '', fActive: '1', saveNote: '', pvFor: '', pv: {} }),
         peopleTitle: 'Список: ' + s.users.length + ' · работают: ' + s.users.filter(u => u.active !== false).length + ' · уволены: ' + s.users.filter(u => u.active === false).length,
         users: shown.slice().sort((a, b) => (a.active === false) - (b.active === false)).map(u => {
           const fired = u.active === false;
@@ -1168,6 +1228,7 @@ class Component extends DCLogic {
                 fPosition: u.position || '', fLocation: u.location || '', fRole: u.role,
                 fActive: u.active === false ? '0' : '1', saveNote: ''
               });
+              if (!locked) this.loadPrivate(u.id);
               // Форма наверху страницы — на телефоне без прокрутки кажется, что кнопка не работает
               setTimeout(() => { const f = document.querySelector('[data-pform]'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
             },

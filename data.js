@@ -88,6 +88,34 @@ async function rest(path, options) {
   return text ? JSON.parse(text) : null;
 }
 
+// ── Защищённые функции базы (RPC) ─────────────────────────────────────────
+async function rpc(name, args) {
+  return await rest('rpc/' + name, { method: 'POST', body: JSON.stringify(args || {}) });
+}
+
+// Пропуск от базы: нужен для личных данных. Если шаг 1 SQL ещё не выполнен —
+// вход работает по-старому, просто без пропуска.
+async function fetchToken(loginName, passHash) {
+  if (!isRemote()) return '';
+  try {
+    const r = await rpc('fl_login', { p_login: loginName, p_pass: passHash });
+    return (r && r.token) || '';
+  } catch (e) { return ''; }
+}
+
+async function privateList() {
+  const s = session();
+  if (!s || !s.token) return { error: 'session' };
+  const r = await rpc('fl_private_list', { p_token: s.token });
+  return Array.isArray(r) ? { rows: r } : (r || { error: 'session' });
+}
+
+async function privateSave(userId, data) {
+  const s = session();
+  if (!s || !s.token) return { error: 'session' };
+  return await rpc('fl_private_save', { p_token: s.token, p_user_id: userId, p_data: data });
+}
+
 async function testConnection() {
   await rest('app_users?select=id&limit=1');
   return true;
@@ -189,6 +217,7 @@ async function activate(code, password) {
   const pass = await hash(password);
   await saveUser({ id: user.id, name: user.name, login: user.login, role: user.role, position: user.position, pass: pass, invite: '' });
   const s = { id: user.id, login: user.login, name: user.name, role: user.role, position: user.position, location: user.location || '', avatar: user.avatar || '' };
+  s.token = await fetchToken(user.login, pass);
   setSession(s);
   return { user: s };
 }
@@ -196,15 +225,21 @@ async function activate(code, password) {
 // ── Сессия ────────────────────────────────────────────────────────────────
 function session() { return read(LS.session, null); }
 function setSession(s) { write(LS.session, s); }
-function clearSession() { try { localStorage.removeItem(LS.session); } catch (e) {} }
+function clearSession() {
+  const s = session();
+  if (s && s.token && isRemote()) { rpc('fl_logout', { p_token: s.token }).catch(function () {}); }
+  try { localStorage.removeItem(LS.session); } catch (e) {}
+}
 
 async function login(loginName, password) {
   await ensureAdmin();
   const user = await findUser(loginName);
   if (!user) return { error: 'Пользователь не найден' };
   if (user.active === false) return { error: 'Доступ отключён' };
-  if (user.pass !== await hash(password)) return { error: 'Неверный пароль' };
+  const passHash = await hash(password);
+  if (user.pass !== passHash) return { error: 'Неверный пароль' };
   const s = { id: user.id, login: user.login, name: user.name, role: user.role, position: user.position, location: user.location || '', avatar: user.avatar || '' };
+  s.token = await fetchToken(user.login, passHash);
   setSession(s);
   return { user: s };
 }
@@ -302,6 +337,7 @@ window.FL_DB = {
   listResults: listResults, saveResult: saveResult, deleteResult: deleteResult,
   getSettings: getSettings, saveSettings: saveSettings,
   getQuestionPatch: getQuestionPatch, saveQuestionPatch: saveQuestionPatch,
+  privateList: privateList, privateSave: privateSave,
   ROLES: ROLES, POSITIONS: POSITIONS, LOCATIONS: LOCATIONS, canSeeHr: canSeeHr, DEFAULT_SETTINGS: DEFAULT_SETTINGS
 };
 })();
