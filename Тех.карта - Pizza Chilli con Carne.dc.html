@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 5;
+const PREP_V = 6;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -298,17 +298,17 @@ const RU = [
   'Выложить 100 г томатного соуса для пиццы, сверяя по весам, и распределить половником по кругу, оставляя край свободным.',
   'Выложить на соус 60 г моцареллы и равномерно распределить.',
   'Выложить ложкой 150 г соуса болоньезе.',
-  'Выложить 15 г перца чили.',
+  'Разложить 15 г свежего перца чили, нарезанного кольцами (не чили в масле).',
   'Равномерно распределить начинку ложкой по всей пицце.',
-  'Разложить ложкой 50 г томатной сальсы.',
   'Посыпать сверху начинки оставшиеся 20 г моцареллы.',
   'Переложить пиццу на лопату.',
   'Поставить пиццу в печь и выпекать две с половиной минуты (таймер на пицца печи): верх 390°, низ 320°.',
   'Достать пиццу лопатой из печи на доску и нарезать на 8 кусков.',
   'Переложить пиццу в коробку.',
   'Смазать кистью борта ароматическим маслом (5 мл).',
-  'Выложить листья базилика (5 г).',
-  'Посыпать пармезаном (5 г).'
+  'Разложить сверху 50 г томатной сальсы — только после печи.',
+  'Посыпать пармезаном (5 г).',
+  'Выложить листья базилика (5 г).'
 ];
 
 const BASE_STEPS = [
@@ -319,19 +319,19 @@ const BASE_STEPS = [
   'Put 100 g of tomato pizza sauce, checking on the scale, and spread it in a circle with the ladle, leaving the edge free.',
   'Put 60 g of mozzarella on the sauce and spread it evenly.',
   'Spoon 150 g of bolognese sauce on top.',
-  'Lay out 15 g of chilli pepper.',
+  'Lay out 15 g of fresh chilli pepper cut into rings (not chilli in oil).',
   'Spread the topping evenly over the whole pizza with the spoon.',
-  'Spoon 50 g of tomato salsa on top.',
   'Sprinkle the remaining 20 g of mozzarella on top.',
   'Transfer the pizza onto the peel.',
   'Place the pizza in the oven and bake for 2.5 minutes (pizza oven timer): top 390°, bottom 320°.',
   'Take the pizza out of the oven onto the board with the peel and cut it into 8 slices.',
   'Put the pizza into the box.',
   'Brush the crust edges with aromatic oil (5 ml).',
-  'Lay out the basil leaves (5 g).',
-  'Sprinkle with parmesan (5 g).'
+  'Spoon 50 g of tomato salsa on top — only after baking.',
+  'Sprinkle with parmesan (5 g).',
+  'Lay out the basil leaves (5 g).'
 ];
-const STEP_SRC = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','','c16',''].map(n => n ? './photos/pizza-chilli/' + n + '.jpg' : null);
+const STEP_SRC = ['c01','c02','c03','c04','c05','c06','c07','','c09','c11','c12','c13','c14','c15','','','','c16'].map(n => n ? './photos/pizza-chilli/' + n + '.jpg' : null);
 
 function defaults() {
   return {

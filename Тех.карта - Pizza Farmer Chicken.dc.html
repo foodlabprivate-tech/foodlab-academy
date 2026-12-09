@@ -283,7 +283,7 @@ const CAN_EDIT = (function () {
   } catch (e) { return false; }
 })();
 
-const PREP_V = 2;
+const PREP_V = 3;
 
 // Фото с Google Sites по прямой ссылке не отдаются (hotlink закрыт),
 // поэтому кадры грузятся папкой и раскладываются кликом.
@@ -294,38 +294,40 @@ const RU = [
   'Растянуть шар теста (350 г): давить пальцами от центра к краям, формируя круг.',
   'Набрать 100 г белого соуса для пиццы в стакан, сверяя по весам, и выложить в центр.',
   'Распределить соус ложкой по кругу, оставляя край свободным.',
-  'Разложить по соусу 25 г бекона.',
+  'Выложить на соус 60 г моцареллы и равномерно распределить.',
+  'Разложить 25 г бекона.',
   'Разложить 60 г отварного молодого картофеля и 100 г запечённой курицы.',
-  'Разложить сверху 20 г маринованного огурца.',
-  'Посыпать пиццу 80 г моцареллы, равномерно по всей поверхности.',
+  'Посыпать сверху начинки оставшиеся 20 г моцареллы.',
   'Переложить пиццу на лопату.',
   'Поставить пиццу в печь и выпекать две с половиной минуты (таймер на пицца печи): верх 390°, низ 320°.',
   'Достать пиццу лопатой из печи на доску.',
   'Смазать кистью борта ароматическим маслом (5 мл).',
   'Нарезать пиццу на 8 кусков.',
   'Переложить пиццу в коробку.',
-  'Выложить листья базилика (5 г).',
-  'Посыпать пармезаном (5 г).'
+  'Выложить 20 г маринованного огурца — только после печи, уже в коробке.',
+  'Посыпать пармезаном (5 г).',
+  'Выложить листья базилика (5 г).'
 ];
 
 const BASE_STEPS = [
   'Stretch the dough ball (350 g): press with your fingers from the center to the edges, forming a circle.',
   'Weigh 100 g of white pizza sauce in a cup on the scale and put it in the center.',
   'Spread the sauce in a circle with the spoon, leaving the edge free.',
-  'Lay out 25 g of bacon over the sauce.',
+  'Put 60 g of mozzarella on the sauce and spread it evenly.',
+  'Lay out 25 g of bacon.',
   'Lay out 60 g of boiled baby potato and 100 g of baked chicken.',
-  'Lay out 20 g of pickled cucumber on top.',
-  'Sprinkle 80 g of mozzarella evenly over the whole pizza.',
+  'Sprinkle the remaining 20 g of mozzarella on top of the topping.',
   'Transfer the pizza onto the peel.',
   'Place the pizza in the oven and bake for 2.5 minutes (pizza oven timer): top 390°, bottom 320°.',
   'Take the pizza out of the oven onto the board with the peel.',
   'Brush the crust with aromatic oil (5 ml).',
   'Cut the pizza into 8 slices.',
   'Put the pizza into the box.',
-  'Lay out the basil leaves (5 g).',
-  'Sprinkle with parmesan (5 g).'
+  'Lay out 20 g of pickled cucumber — only after baking, already in the box.',
+  'Sprinkle with parmesan (5 g).',
+  'Lay out the basil leaves (5 g).'
 ];
-const STEP_SRC = BASE_STEPS.map((t, i) => i < 14 ? './photos/pizza-farmer/' + String(i + 1).padStart(2, '0') + '.jpg' : null);
+const STEP_SRC = ['01','02','03','','04','05','07','08','09','10','11','12','13','','','14'].map(n => n ? './photos/pizza-farmer/' + n + '.jpg' : null);
 
 function defaults() {
   return {
