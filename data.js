@@ -103,6 +103,21 @@ async function fetchToken(loginName, passHash) {
   } catch (e) { return ''; }
 }
 
+// Вызов защищённой функции: ошибка из базы превращается в исключение,
+// устаревший пропуск — в выход на экран входа
+async function call(name, args) {
+  const s = session();
+  const r = await rpc(name, Object.assign({ p_token: (s && s.token) || '' }, args || {}));
+  if (r && !Array.isArray(r) && r.error) {
+    if (r.error === 'session') {
+      try { localStorage.removeItem(LS.session); } catch (e) {}
+      throw new Error('Сессия устарела — войдите на сайт заново');
+    }
+    throw new Error(r.error);
+  }
+  return r;
+}
+
 async function privateList() {
   const s = session();
   if (!s || !s.token) return { error: 'session' };
@@ -117,7 +132,7 @@ async function privateSave(userId, data) {
 }
 
 async function testConnection() {
-  await rest('app_users?select=id&limit=1');
+  await rest('app_settings?select=id&limit=1');
   return true;
 }
 
@@ -130,18 +145,15 @@ async function hash(text) {
 
 // ── Сотрудники ────────────────────────────────────────────────────────────
 async function listUsers() {
-  if (isRemote()) return await rest('app_users?select=*&order=name');
+  if (isRemote()) return await call('fl_users_list');
   return read(LS.users, []);
 }
 
 async function saveUser(user) {
+  if (isRemote()) return await call('fl_user_save', { p_data: user });
   if (!user.id && user.login) {
     const same = await findUser(user.login);
     if (same) throw new Error('Логин «' + user.login + '» уже занят (' + same.name + ')');
-  }
-  if (isRemote()) {
-    if (user.id) return (await rest('app_users?id=eq.' + user.id, { method: 'PATCH', body: JSON.stringify(user) }))[0];
-    return (await rest('app_users', { method: 'POST', body: JSON.stringify(user) }))[0];
   }
   const users = read(LS.users, []);
   if (user.id) {
@@ -156,7 +168,7 @@ async function saveUser(user) {
 }
 
 async function deleteUser(id) {
-  if (isRemote()) return await rest('app_users?id=eq.' + id, { method: 'DELETE' });
+  if (isRemote()) return await call('fl_user_delete', { p_id: id });
   write(LS.users, read(LS.users, []).filter(u => u.id !== id));
 }
 
@@ -169,6 +181,8 @@ async function findUser(login) {
 // Первый запуск: заводим админа и тестового повара, чтобы было чем войти
 // и чем проверить сотрудничий режим. Оба пароля меняются в админке.
 async function ensureAdmin() {
+  // В общей базе демо-входов нет: первый администратор заводится в Supabase
+  if (isRemote()) return;
   // Проверяем каждый демо-аккаунт отдельно: база могла быть заведена раньше,
   // чем в список добавили второго пользователя
   if (!(await findUser('admin'))) {
@@ -205,6 +219,14 @@ async function findByInvite(code) {
 
 // Активация: код обменивается на пароль и сгорает
 async function activate(code, password) {
+  if (isRemote()) {
+    if (!password || password.length < 4) return { error: 'Пароль короче 4 символов' };
+    const r = await rpc('fl_activate', { p_code: String(code).trim(), p_pass: await hash(password) });
+    if (!r || r.error) return { error: (r && r.error) || 'Код не найден' };
+    const s = Object.assign({}, r.user, { token: r.token });
+    setSession(s);
+    return { user: s };
+  }
   const user = await findByInvite(code);
   if (!user) {
     const users = await listUsers();
@@ -223,7 +245,12 @@ async function activate(code, password) {
 }
 
 // ── Сессия ────────────────────────────────────────────────────────────────
-function session() { return read(LS.session, null); }
+function session() {
+  const s = read(LS.session, null);
+  // В общей базе без пропуска данные не открываются — такой вход считаем устаревшим
+  if (s && isRemote() && !s.token) return null;
+  return s;
+}
 function setSession(s) { write(LS.session, s); }
 function clearSession() {
   const s = session();
@@ -232,6 +259,13 @@ function clearSession() {
 }
 
 async function login(loginName, password) {
+  if (isRemote()) {
+    const r = await rpc('fl_login', { p_login: String(loginName).trim(), p_pass: await hash(password) });
+    if (!r || r.error) return { error: (r && r.error) || 'Неверный пароль' };
+    const s = Object.assign({}, r.user, { token: r.token });
+    setSession(s);
+    return { user: s };
+  }
   await ensureAdmin();
   const user = await findUser(loginName);
   if (!user) return { error: 'Пользователь не найден' };
@@ -246,13 +280,13 @@ async function login(loginName, password) {
 
 // ── Результаты ────────────────────────────────────────────────────────────
 async function listResults() {
-  if (isRemote()) return await rest('test_results?select=*&order=created_at.desc');
+  if (isRemote()) return await call('fl_results_list');
   return read(LS.results, []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
 }
 
 async function saveResult(result) {
   const row = Object.assign({ created_at: new Date().toISOString() }, result);
-  if (isRemote()) return (await rest('test_results', { method: 'POST', body: JSON.stringify(row) }))[0];
+  if (isRemote()) return await call('fl_result_save', { p_data: row });
   const list = read(LS.results, []);
   row.id = 'r' + Date.now() + Math.floor(Math.random() * 1000);
   list.push(row);
@@ -261,7 +295,7 @@ async function saveResult(result) {
 }
 
 async function deleteResult(id) {
-  if (isRemote()) return await rest('test_results?id=eq.' + id, { method: 'DELETE' });
+  if (isRemote()) return await call('fl_result_delete', { p_id: id });
   write(LS.results, read(LS.results, []).filter(r => r.id !== id));
 }
 
@@ -277,16 +311,8 @@ async function getSettings() {
 
 async function saveSettings(settings) {
   if (isRemote()) {
-    return await rest('app_settings?on_conflict=id', {
-      method: 'POST',
-      headers: {
-        apikey: getConfig().key,
-        Authorization: 'Bearer ' + getConfig().key,
-        'Content-Type': 'application/json',
-        Prefer: 'resolution=merge-duplicates,return=representation'
-      },
-      body: JSON.stringify({ id: 1, data: settings })
-    });
+    await call('fl_settings_save', { p_data: settings });
+    return settings;
   }
   write(LS.settings, settings);
   return settings;
@@ -306,16 +332,8 @@ async function getQuestionPatch() {
 
 async function saveQuestionPatch(patch) {
   if (isRemote()) {
-    return await rest('app_questions?on_conflict=id', {
-      method: 'POST',
-      headers: {
-        apikey: getConfig().key,
-        Authorization: 'Bearer ' + getConfig().key,
-        'Content-Type': 'application/json',
-        Prefer: 'resolution=merge-duplicates,return=representation'
-      },
-      body: JSON.stringify({ id: 1, data: patch })
-    });
+    await call('fl_questions_save', { p_data: patch });
+    return patch;
   }
   write(LS.questions, patch);
   return patch;
