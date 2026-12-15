@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Foodlab Academy — new address</title>
+<!-- Эту страницу показывает только СТАРЫЙ сайт на Netlify (см. netlify.toml):
+     любая старая ссылка открывает объявление и через 15 секунд
+     переводит на ту же страницу нового сайта. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #EEF4FB; font-family: Helvetica, Arial, sans-serif; color: #1B2D47;
+         display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .wrap { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; }
+  .top { background: #13263F; color: #fff; border-radius: 22px; padding: 22px 20px; text-align: center; }
+  .top .n { font-family: Georgia, serif; font-size: 26px; }
+  .top .s { font-size: 13px; opacity: .8; margin-top: 6px; }
+  .go { display: block; text-align: center; background: #F5B83D; color: #13263F; font-weight: 800; font-size: 17px;
+        border-radius: 14px; padding: 16px; text-decoration: none; }
+  .go small { display: block; font-weight: 600; font-size: 13px; margin-top: 4px; word-break: break-all; }
+  .t { font-size: 13px; color: #55688A; text-align: center; }
+  .card { background: #fff; border: 1px solid rgba(27,45,71,.1); border-radius: 16px; padding: 16px 18px; }
+  .card h2 { margin: 0 0 8px; font-size: 16px; }
+  .card p { margin: 6px 0 0; font-size: 14px; line-height: 1.45; }
+  .card b { color: #13263F; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="n">Foodlab Academy</div>
+    <div class="s">Situs pindah · The site has moved · Сайт переехал</div>
+  </div>
+
+  <a class="go" id="go" href="https://foodlab-edu.pages.dev/">Buka situs baru · Open the new site · Открыть новый сайт<small>foodlab-edu.pages.dev</small></a>
+  <div class="t" id="t"></div>
+
+  <div class="card" data-l="id">
+    <h2>🇮🇩 Situs pindah ke alamat baru</h2>
+    <p>Alamat baru: <b>foodlab-edu.pages.dev</b>. Simpan sebagai bookmark.</p>
+    <p><b>Username dan password tetap sama.</b> Hasil tes dan progres kamu tersimpan. Cukup login ulang satu kali di situs baru.</p>
+    <p>Situs lama ini tidak diperbarui lagi.</p>
+  </div>
+  <div class="card" data-l="en">
+    <h2>🇬🇧 The site has a new address</h2>
+    <p>New address: <b>foodlab-edu.pages.dev</b>. Please bookmark it.</p>
+    <p><b>Your login and password stay the same.</b> Your test results and progress are saved. Just log in once more on the new site.</p>
+    <p>This old site is no longer updated.</p>
+  </div>
+  <div class="card" data-l="ru">
+    <h2>🇷🇺 У сайта новый адрес</h2>
+    <p>Новый адрес: <b>foodlab-edu.pages.dev</b>. Сохраните его в закладки.</p>
+    <p><b>Логин и пароль прежние.</b> Результаты тестов и прогресс сохранены. Нужно один раз заново войти на новом сайте.</p>
+    <p>Этот старый сайт больше не обновляется.</p>
+  </div>
+</div>
+<script>
+(function () {
+  // Та же страница на новом сайте, что открыли на старом
+  var url = 'https://foodlab-edu.pages.dev' + location.pathname + location.search + location.hash;
+  if (location.pathname === '/moved.html') url = 'https://foodlab-edu.pages.dev/';
+  document.getElementById('go').href = url;
+
+  // Язык, выбранный раньше на старом сайте, — первым
+  var lang = 'id';
+  try { lang = localStorage.getItem('foodlab-lang') || 'id'; } catch (e) {}
+  var first = document.querySelector('.card[data-l="' + lang + '"]');
+  if (first) first.parentNode.insertBefore(first, document.querySelector('.card'));
+
+  var txt = { id: 'Pindah otomatis dalam {n} detik…', en: 'Redirecting in {n} seconds…', ru: 'Автоматический переход через {n} сек…' }[lang] || 'Redirecting in {n} seconds…';
+  var n = 15, t = document.getElementById('t');
+  t.textContent = txt.replace('{n}', n);
+  var timer = setInterval(function () {
+    n--;
+    if (n <= 0) { clearInterval(timer); location.replace(url); return; }
+    t.textContent = txt.replace('{n}', n);
+  }, 1000);
+})();
+</script>
+</body>
+</html>

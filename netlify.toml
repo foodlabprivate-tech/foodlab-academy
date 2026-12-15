@@ -1,0 +1,8 @@
+# Только для СТАРОГО сайта foodlab-edu.netlify.app (Cloudflare этот файл не читает).
+# Любая страница старого сайта показывает объявление о переезде (moved.html),
+# а оно через 15 секунд открывает ту же страницу на foodlab-edu.pages.dev.
+[[redirects]]
+  from = "/*"
+  to = "/moved.html"
+  status = 200
+  force = true
