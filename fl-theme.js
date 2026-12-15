@@ -202,6 +202,13 @@
     (document.head || document.documentElement).appendChild(s);
   }
 
+  // Сезонное оформление (новогоднее): само включается и выключается по дате
+  if (!window.FL_NY) {
+    var ny = document.createElement('script');
+    ny.src = './fl-newyear.js';
+    (document.head || document.documentElement).appendChild(ny);
+  }
+
   if (document.body) boot();
   else document.addEventListener('DOMContentLoaded', boot);
 })();
